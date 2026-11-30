@@ -121,6 +121,18 @@ r = await roll([10, 10, 7, 6, 1, 3, 2, 4]);
 check('a specialty makes each 10 count twice', r === '5 successes', r);
 await tick('Esoterica', false);
 check('the dice show as faces', (await page.$$('.dice-tray .tray-roll-view .die')).length === 8);
+check(
+  'a number sits in the middle of its circle',
+  await page.$$eval('.dice-tray .tray-roll-view .die', (ds) =>
+    ds.every((d) => {
+      const r = d.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(d);
+      const t = range.getBoundingClientRect();
+      return Math.abs(t.x + t.width / 2 - (r.x + r.width / 2)) <= 1 && Math.abs(t.y + t.height / 2 - (r.y + r.height / 2)) <= 1.5;
+    }),
+  ),
+);
 check('a 10 shows gold, a 1 pink', (await page.$$('.dice-tray .die.ten')).length === 2 && (await page.$$('.dice-tray .die.one')).length === 1);
 r = await roll([1, 2, 3, 4, 5, 2, 3, 4]);
 check('no success and a 1: a botch', r === 'Botch', r);
@@ -194,33 +206,42 @@ await goTab('magick');
 await page.click('.die-btn[aria-label="Roll Arete for a spell"]');
 check('Arete opens a casting', (await trayText('.tray-pool')).includes('Arete 4') && (await page.$$('.dice-tray .tray-mode')).length === 3);
 check('with the highest Sphere to set', (await trayText('.tray-controls')).includes('Highest Sphere'));
-check('its difficulty: highest Sphere 3 +3 = 6', (await trayText('.tray-diff b')) === '6', await trayText('.tray-diff'));
+check('its difficulty: highest Sphere 3 +3 = 6', (await trayText('.tray-step[aria-label="Difficulty"] .tray-num')) === '6', await trayText('.tray-diff'));
 
 // ---------- a favorite: Conjure a Fireball (Forces 3, Prime 2) ----------
 await page.click('.die-btn[aria-label^="Cast Conjure"]');
 check('a favorite opens its casting', (await trayText('.tray-title')).startsWith('Conjure'), await trayText('.tray-title'));
+{
+  // the steppers line up: every minus in one column, every plus in another
+  const xs = await page.$$eval('.dice-tray .tray-step button', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().x)));
+  const minus = new Set(xs.filter((_, i) => i % 2 === 0));
+  const plus = new Set(xs.filter((_, i) => i % 2 === 1));
+  check('the stepper buttons line up in columns', xs.length >= 6 && minus.size === 1 && plus.size === 1, xs.join(' '));
+}
 check('no highest Sphere to set for a known spell', !(await trayText('.tray-controls')).includes('Highest Sphere'));
-check('coincidental: 3 + 3 = 6', (await trayText('.tray-diff b')) === '6', await trayText('.tray-diff'));
+check('coincidental: 3 + 3 = 6', (await trayText('.tray-step[aria-label="Difficulty"] .tray-num')) === '6', await trayText('.tray-diff'));
 check('a Sphere at three dots: its specialty does not count', !(await trayText('.tray-ticks')).includes('Fire and lightning'));
 await page.click('.dice-tray .tray-mode:has-text("Vulgar")');
-check('vulgar: 3 + 4 = 7', (await trayText('.tray-diff b')) === '7', await trayText('.tray-diff'));
+check('vulgar: 3 + 4 = 7', (await trayText('.tray-step[aria-label="Difficulty"] .tray-num')) === '7', await trayText('.tray-diff'));
 await page.click('.dice-tray .tray-mode:has-text("With witnesses")');
-check('with witnesses: 3 + 5 = 8', (await trayText('.tray-diff b')) === '8');
+check('with witnesses: 3 + 5 = 8', (await trayText('.tray-step[aria-label="Difficulty"] .tray-num')) === '8');
+const diffNow = () => trayText('.tray-step[aria-label="Difficulty"] .tray-num');
 const up = (label) => page.click(`.dice-tray .tray-step[aria-label="${label}"] button[aria-label="${label} up"]`);
 const down = (label) => page.click(`.dice-tray .tray-step[aria-label="${label}"] button[aria-label="${label} down"]`);
 for (let i = 0; i < 3; i++) await up('Quintessence');
-check('Quintessence lowers it one a point', (await trayText('.tray-diff b')) === '5', await trayText('.tray-diff'));
-check('no more than 3 below the base', await page.locator('.dice-tray .tray-step[aria-label="Quintessence"] button[aria-label="Quintessence up"]').isDisabled());
-await down('Modifiers');
-check('a bonus inside the same -3 does nothing more', (await trayText('.tray-diff b')) === '5', await trayText('.tray-diff'));
-// from -1 to +3, the most a modifier adds
-for (let i = 0; i < 4; i++) await up('Modifiers');
-check('modifiers stop at +3', await page.locator('.dice-tray button[aria-label="Modifiers up"]').isDisabled());
-check('a penalty past 10 asks more successes', (await trayText('.tray-diff')).includes('Difficulty 8'), await trayText('.tray-diff'));
-for (let i = 0; i < 3; i++) await down('Quintessence');
-check('past 10: difficulty 10 and more successes', /Difficulty 10 and 1 more success/.test(await trayText('.tray-diff')), await trayText('.tray-diff'));
-// back to plain vulgar
-for (let i = 0; i < 3; i++) await down('Modifiers');
+check('Quintessence lowers it one a point', (await diffNow()) === '5', await diffNow());
+check('no more than 3 points of it', await page.locator('.dice-tray button[aria-label="Quintessence up"]').isDisabled());
+await down('Difficulty');
+check('the difficulty stays settable for magick (the Storyteller says)', (await diffNow()) === '4', `${await diffNow()} / ${await trayText('.tray-diff')}`);
+check('and says why', (await trayText('.tray-diff')).includes('Storyteller -1'), await trayText('.tray-diff'));
+for (let i = 0; i < 7; i++) await up('Difficulty');
+check('past 10 it asks more successes', (await diffNow()) === '10+1' && (await trayText('.tray-diff')).includes('difficulty 10 and 1 more success'), `${await diffNow()} / ${await trayText('.tray-diff')}`);
+for (let i = 0; i < 3; i++) await up('Quintessence');
+check('more Quintessence may cancel a raise', (await diffNow()) === '8', await diffNow());
+// back to the plain base
+for (let i = 0; i < 6; i++) await down('Quintessence');
+for (let i = 0; i < 6; i++) await down('Difficulty');
+check('back at the base', (await diffNow()) === '8', await diffNow());
 await page.click('.dice-tray .tray-mode:has-text("Vulgar")');
 r = await roll([7, 8, 2, 3]);
 check('a vulgar success', r === '2 successes', r);
@@ -242,7 +263,7 @@ await page.waitForSelector('.detail');
 const diffs = await page.$$('.detail .diff-roll');
 check('the detail`s difficulties are buttons for the active character', diffs.length === 3);
 await page.click('.detail .diff-roll:has-text("Vulgar")');
-check('one opens the tray in that way', (await trayText('.tray-mode.on')) === 'Vulgar' && (await trayText('.tray-diff b')) === '7');
+check('one opens the tray in that way', (await trayText('.tray-mode.on')) === 'Vulgar' && (await trayText('.tray-step[aria-label="Difficulty"] .tray-num')) === '7');
 await page.waitForTimeout(300);
 await page.screenshot({ path: 'shots/dice-detail.png' });
 check('the tray sits over the detail', await page.evaluate(() => {
@@ -263,7 +284,7 @@ await page.waitForSelector('.dossier');
 await page.waitForTimeout(300);
 check('a spell idea`s difficulties roll', (await page.$$('.dossier .diff-roll')).length === 3);
 await page.click('.dossier .diff-roll:has-text("Coincidental")');
-check('as that idea', (await trayText('.tray-pool')).includes('Arete 4') && (await trayText('.tray-diff b')) === '6', await trayText('.tray-diff'));
+check('as that idea', (await trayText('.tray-pool')).includes('Arete 4') && (await trayText('.tray-step[aria-label="Difficulty"] .tray-num')) === '6', await trayText('.tray-diff'));
 await page.click('.dice-tray .tray-close');
 
 // ---------- wide: bottom right, beside the page ----------

@@ -79,17 +79,25 @@ export function CastDifficulties({ combo, character, label, rollKey }: { combo: 
 }
 
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+// minus and plus as drawn lines, the same size and weight (a typed "-" came out smaller)
+const sign = (d: string) => (
+  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+const MINUS = sign('M3 8h10');
+const PLUS = sign('M3 8h10M8 3v10');
 
 function Stepper({ label, value, shown, min, max, onChange }: { label: string; value: number; shown?: string; min: number; max: number; onChange: (v: number) => void }) {
   return (
     <span className="tray-step" role="group" aria-label={label}>
       <span>{label}</span>
       <button type="button" aria-label={`${label} down`} disabled={value <= min} onClick={() => onChange(clamp(value - 1, min, max))}>
-        -
+        {MINUS}
       </button>
       <b className="tray-num">{shown ?? value}</b>
       <button type="button" aria-label={`${label} up`} disabled={value >= max} onClick={() => onChange(clamp(value + 1, min, max))}>
-        +
+        {PLUS}
       </button>
     </span>
   );
@@ -119,7 +127,8 @@ function Tray({ spec }: { spec: RollSpec }) {
   const [wounds, setWounds] = useState(spec.wounds);
   const [mode, setMode] = useState<CastMode>(magick?.mode ?? 'coincidental');
   const [highest, setHighest] = useState(magick?.highest ?? 1);
-  const [modifier, setModifier] = useState(0);
+  // the Storyteller's raise or bonus on a casting, set through its difficulty
+  const [adjust, setAdjust] = useState(0);
   const [quint, setQuint] = useState(0);
   const [earlier, setEarlier] = useState(false);
   const [fresh, setFresh] = useState(0);
@@ -151,15 +160,15 @@ function Tray({ spec }: { spec: RollSpec }) {
   const wpLeft = c ? Math.max(0, c.willpower - c.willpowerSpent) : null;
   const size = poolSize(spec, { extra, wounds }, penalty);
   const out = wounds && penalty === null;
-  const qMax = magick ? maxQuintessence(highest, mode, modifier, c?.quintessence ?? 0) : 0;
+  const qMax = magick ? maxQuintessence(highest, mode, adjust, c?.quintessence ?? 0) : 0;
   const q = Math.min(quint, qMax);
-  const cast = magick ? castDifficulty(highest, mode, modifier, q) : null;
+  const cast = magick ? castDifficulty(highest, mode, adjust, q) : null;
   const [last, ...older] = rolls;
   const roll = () =>
     setFresh(
       rollPool(
         spec,
-        { difficulty, extra, specialty, willpower, wounds, ...(magick ? { mode, highest, modifier, quintessence: q } : {}) },
+        { difficulty, extra, specialty, willpower, wounds, ...(magick ? { mode, highest, modifier: adjust, quintessence: q } : {}) },
         penalty,
       ).id,
     );
@@ -198,28 +207,30 @@ function Tray({ spec }: { spec: RollSpec }) {
         </div>
       )}
       <div className="tray-controls">
-        {magick ? (
-          <>
-            {magick.free && <Stepper label="Highest Sphere" value={highest} min={1} max={5} onChange={setHighest} />}
-            <Stepper label="Modifiers" value={modifier} shown={signedNum(modifier)} min={-3} max={3} onChange={setModifier} />
-            <Stepper label="Quintessence" value={q} min={0} max={qMax} onChange={setQuint} />
-          </>
+        {magick?.free && <Stepper label="Highest Sphere" value={highest} min={1} max={5} onChange={setHighest} />}
+        {/* always settable: the Storyteller's word counts. For magick it starts at the base and
+            past 10 each step asks one more success */}
+        {cast ? (
+          <Stepper
+            label="Difficulty"
+            value={cast.total}
+            shown={cast.extra ? `10+${cast.extra}` : String(cast.total)}
+            min={3}
+            max={15}
+            onChange={(v) => setAdjust(adjust + v - cast.total)}
+          />
         ) : (
           <Stepper label="Difficulty" value={difficulty} min={2} max={10} onChange={setDifficulty} />
         )}
+        {magick && <Stepper label="Quintessence" value={q} min={0} max={qMax} onChange={setQuint} />}
         <Stepper label="Dice" value={extra} shown={signedNum(extra)} min={-20} max={20} onChange={setExtra} />
       </div>
       {cast && (
         <p className="tray-diff">
-          Difficulty <b>{cast.difficulty}</b>
-          {cast.extra > 0 && <span> and {plural(cast.extra, 'more success', 'more successes')}</span>}
-          <small>
-            {' '}
-            (highest Sphere {highest} {signedNum(CAST_MODES.find((m) => m.id === mode)!.add)}
-            {modifier ? `, modifiers ${signedNum(modifier)}` : ''}
-            {q ? `, Quintessence -${q}` : ''}
-            {cast.total > cast.base + modifier - q ? ', at most 3 below the base' : ''})
-          </small>
+          Highest Sphere {highest} {signedNum(CAST_MODES.find((m) => m.id === mode)!.add)}
+          {adjust ? `, Storyteller ${signedNum(adjust)}` : ''}
+          {q ? `, Quintessence -${q}` : ''}
+          {cast.extra > 0 && `: difficulty 10 and ${plural(cast.extra, 'more success', 'more successes')}`}
         </p>
       )}
       <div className="tray-ticks">

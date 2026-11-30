@@ -95,7 +95,7 @@ and the difficulty, never decides or spends anything for you.
 - **A dice tray**: tap an Attribute and an Ability on the sheet, the d10 beside Arete,
   Willpower or a favorite spell, or a difficulty on a spell in the library or in a
   spell idea. The tray works out the pool and, for magick, the difficulty (highest
-  Sphere +3, +4 or +5, modifiers and Quintessence within M20's -3), then rolls if you
+  Sphere +3, +4 or +5, Quintessence within M20's -3, always settable), then rolls if you
   want: successes, a 1 that takes one away, a botch, a specialty's 10 counting twice,
   Willpower's sure success, wound penalties, and the Paradox a casting brings. Nothing
   is spent for you; the tray says what to mark.

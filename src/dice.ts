@@ -19,9 +19,10 @@ import type { Sphere } from './types';
  *   botching (pp. 330, 395). One point per turn.
  * - Wound penalties take dice from the pool; incapacitated, nothing can be done (p. 334).
  * - Magick rolls Arete against the highest Sphere +3 (coincidental), +4 (vulgar) or +5
- *   (vulgar with witnesses), at least 3. Modifiers stay within +3 / -3; Quintessence lowers
- *   the difficulty one per point, all together at most 3 below the base. Past 10 every step
- *   asks one more success (p. 536).
+ *   (vulgar with witnesses), at least 3. The book keeps modifiers within +3 / -3; the tray
+ *   lets the difficulty be set freely, as the Storyteller says. Quintessence lowers it one
+ *   per point, at most 3 (more only to cancel a raise). Past 10 every step asks one more
+ *   success (p. 536).
  * - Paradox: vulgar magick brings one point; a botch brings one per dot of the highest Sphere
  *   (coincidental), one plus that (vulgar), or two plus twice that (with witnesses). More than
  *   five and the Storyteller may roll for a backlash (p. 501).
@@ -164,19 +165,23 @@ export function poolSize(spec: RollSpec, o: Pick<RollOptions, 'extra' | 'wounds'
 export const baseDifficulty = (highest: number, mode: CastMode) => Math.max(3, highest + CAST_MODES.find((m) => m.id === mode)!.add);
 
 /**
- * A casting's difficulty after modifiers and Quintessence: never more than 3 below the base
- * nor below 3. Past 10 the roll stays at 10 and each step asks one more success.
+ * A casting's difficulty: the base, the Storyteller's adjustment (set freely in the tray: the
+ * Storyteller's word counts, not a cap), then Quintessence; never below 3. Past 10 the roll
+ * stays at 10 and each step asks one more success.
  */
-export function castDifficulty(highest: number, mode: CastMode, modifier: number, quintessence: number) {
+export function castDifficulty(highest: number, mode: CastMode, adjust: number, quintessence: number) {
   const base = baseDifficulty(highest, mode);
-  const total = Math.max(base + modifier - quintessence, base - 3, 3);
+  const total = Math.max(3, base + adjust - quintessence);
   return { base, total, difficulty: Math.min(10, total), extra: Math.max(0, total - 10) };
 }
 
-/** Quintessence worth spending: what lowers the difficulty, no more than the wheel holds. */
-export const maxQuintessence = (highest: number, mode: CastMode, modifier: number, held: number) => {
-  const base = baseDifficulty(highest, mode);
-  return Math.max(0, Math.min(held, base + modifier - Math.max(base - 3, 3)));
+/**
+ * Quintessence worth spending: at most 3 points' worth below the difficulty, more only to
+ * cancel a raise (p. 537), never below 3, and no more than the wheel holds.
+ */
+export const maxQuintessence = (highest: number, mode: CastMode, adjust: number, held: number) => {
+  const before = baseDifficulty(highest, mode) + adjust;
+  return Math.max(0, Math.min(held, 3 + Math.max(0, adjust), before - 3));
 };
 
 /** Paradox a casting brings, by the chart on M20 p. 501. */

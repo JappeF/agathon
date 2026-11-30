@@ -2126,8 +2126,16 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 .tray-mode::after { content: ''; position: absolute; inset: -7px 0; }
 .tray-mode.on { border-color: var(--gold); color: var(--gold-hot); background: #d9b45a1a; }
 .tray-mode:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.tray-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.55rem; }
-.tray-step { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: var(--ink-dim); }
+.tray-controls {
+  /* one stepper a row, in columns: label, minus, number, plus, so they line up */
+  display: grid;
+  grid-template-columns: max-content 30px 2.6rem 30px;
+  align-items: center;
+  gap: 0.45rem 0.35rem;
+  margin-top: 0.55rem;
+}
+.tray-step { display: contents; }
+.tray-step > span { padding-right: 0.6rem; font-size: 0.8rem; font-weight: 700; color: var(--ink-dim); }
 .tray-step button {
   all: unset;
   box-sizing: border-box;
@@ -2147,10 +2155,9 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 .tray-step button:hover:not(:disabled) { border-color: var(--gold); }
 .tray-step button:disabled { opacity: 0.35; cursor: default; }
 .tray-step button:focus-visible { outline: 2px solid var(--gold); }
-.tray-num { min-width: 1.6em; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
-.tray-diff { margin: 0.45rem 0 0; font-size: 0.85rem; color: var(--ink-dim); }
-.tray-diff b { font-family: var(--font-head); font-size: 1.15rem; color: var(--gold-hot); }
-.tray-diff small { color: var(--ink-faint); }
+.tray-num { text-align: center; font-size: 0.95rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tray-step[aria-label='Difficulty'] .tray-num { color: var(--gold-hot); }
+.tray-diff { margin: 0.4rem 0 0; font-size: 0.78rem; color: var(--ink-faint); }
 .tray-ticks { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.3rem; }
 .tray-tick { color: var(--ink); font-weight: 600; }
 .tray-tick small { font-weight: 500; color: var(--ink-faint); }
@@ -2162,9 +2169,11 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 .die {
   display: inline-grid;
   place-items: center;
-  min-width: 28px;
+  /* a fixed square and line-height 1, so the number sits in the middle of the circle */
+  width: 28px;
   height: 28px;
-  padding: 0 0.2rem;
+  padding: 0;
+  line-height: 1;
   border-radius: 50%;
   font-weight: 800;
   font-size: 0.85rem;
@@ -2204,7 +2213,7 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 @keyframes result-in { from { transform: scale(1.2); opacity: 0; } }
 
 /* the page keeps room under its end for the tray, so nothing hides behind it */
-html.tray-open .app-main { padding-bottom: calc(var(--nav-h) + 24rem + env(safe-area-inset-bottom)); }
+html.tray-open .app-main { padding-bottom: calc(55dvh + var(--nav-h) + 1.5rem + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) {
-  html.tray-open .app-main { padding-bottom: 22rem; }
+  html.tray-open .app-main { padding-bottom: 30rem; }
 }
