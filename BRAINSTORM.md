@@ -15,8 +15,12 @@ Naam: Agathon (Grieks *to agathon*, "het Goede"). Let op: de lore-claim uit de G
 ### Doel en gebruik
 - **Hoofdmoment:** aan tafel, op de telefoon (mobiel eerst). Daarna: thuis voorbereiden
   (character, spells uitzoeken).
-- **De app is hulp, inspiratie en klankbord**, geen rules engine. Rollen gebeurt buiten de
-  app; de app houdt alleen de stand bij (Paradox, Quintessence) als je die invult.
+- **De app is hulp, inspiratie en klankbord**, geen rules engine. Sinds 2026-11-30 kan er
+  wel in de app gerold worden (een dice tray): handig als er online
+  gespeeld wordt. De tray rekent pool en moeilijkheid uit en rolt als je wilt, maar beslist
+  en besteedt niets: Willpower, Quintessence en Paradox blijven door de speler bijgehouden.
+  Met echte dobbelstenen werkt hij als rekenhulp. Dice Maiden (Discord) via de app bleek te
+  omslachtig, zie issue #29.
 - **Spell-ideeen zijn de kern:** elk idee krijgt een eigen dossier met versies en de uitkomst
   aan tafel ("ST zei vulgar, 3 Paradox"). Dossiers zijn persoonlijk (per character); delen
   gaat als kopie via link of QR. Geen gedeelde cabal-grimoire in v1.

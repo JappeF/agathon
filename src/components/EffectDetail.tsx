@@ -5,6 +5,7 @@ import { librarySpellUrl } from '../share';
 import type { Character } from '../character';
 import { BOOK_NAMES, type Combo, type Effect } from '../library/data';
 import { deficit, difficulties } from '../library/search';
+import { CastDifficulties } from './DiceTray';
 import type { Sphere } from '../types';
 import { ComboChips } from './ComboChips';
 import { Icon } from './Icon';
@@ -161,19 +162,10 @@ export function EffectDetail({
         )}
 
         <h3 className="block-title">Casting it</h3>
-        <div className="difficulty">
-          <span>
-            Coincidental <strong>{d.coincidental}</strong>
-          </span>
-          <span>
-            Vulgar <strong>{d.vulgar}</strong>
-          </span>
-          <span>
-            With witnesses <strong>{d.witnessed}</strong>
-          </span>
-        </div>
+        <CastDifficulties combo={combo} character={character} label={effect.name} rollKey={`${effect.id}:${pick}`} />
         <p className="empty-small">
           Base difficulty for the selected way (highest Sphere {d.highest}), before modifiers. M20 p. 501.
+          {character && ` Tap one to roll ${character.name}'s Arete for it.`}
           {effect.vulgarity && ` The book calls this ${effect.vulgarity === 'depends' ? 'coincidental or vulgar depending on how it is done' : effect.vulgarity}.`}
         </p>
         {character && onStartSpell && (

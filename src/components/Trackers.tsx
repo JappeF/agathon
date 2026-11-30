@@ -1,4 +1,5 @@
 import { clampWheel, HEALTH_LEVELS, healthMarkLines, WHEEL_SIZE, woundLabel, woundLevel, type Character, type HealthMark } from '../character';
+import { DieButton } from './DiceTray';
 import { Dots } from './Dots';
 
 type Patch = (p: Partial<Character>) => void;
@@ -40,12 +41,15 @@ export function HealthTrack({ c, patch }: { c: Character; patch: Patch }) {
 }
 
 /** Permanent Willpower (dots, edit mode only) over the spendable boxes (always tappable). */
-export function WillpowerTrack({ c, patch, edit }: { c: Character; patch: Patch; edit: boolean }) {
+export function WillpowerTrack({ c, patch, edit, onRoll }: { c: Character; patch: Patch; edit: boolean; onRoll?: () => void }) {
   const left = Math.max(0, c.willpower - c.willpowerSpent);
   return (
     <div className="track">
       <div className="track-head">
-        <span className="track-title">Willpower</span>
+        <span className="track-title">
+          Willpower
+          {onRoll && <DieButton label="Roll Willpower" onClick={onRoll} />}
+        </span>
         <span className="track-status">
           {left} of {c.willpower}
         </span>

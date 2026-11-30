@@ -30,8 +30,13 @@ import { EffectDetail } from './EffectDetail';
 import { searchLibrary } from './LibraryView';
 import { togglePinned } from '../favorites';
 import { startSpellFrom } from '../spellActions';
+import { areteSpec, castSpec, closeTray, openTray, specialtiesOf, useTray, type RollSpec } from '../dice';
+import { DieButton } from './DiceTray';
 
 const UNTRAINED_KEY = 'agathon:show-untrained';
+// the line that says a trait's name rolls it, until the first time one is tapped
+const ROLL_HINT_KEY = 'agathon:roll-hint-seen';
+const ATTRIBUTES = new Set<string>(ATTRIBUTE_GROUPS.flatMap((g) => g.traits));
 
 /** id of the <datalist> with suggested specialties for a trait (M20's examples plus ours) */
 const specList = (trait: string) => (SPECIALTIES[trait] ? `spec-${trait.replace(/\s+/g, '-')}` : undefined);
@@ -79,6 +84,8 @@ function TraitRow({
   value,
   specialty,
   edit,
+  picked = false,
+  onPick,
   onValue,
   onSpecialty,
 }: {
@@ -86,13 +93,23 @@ function TraitRow({
   value: number;
   specialty?: string;
   edit: boolean;
+  /** in the dice pool being built */
+  picked?: boolean;
+  /** play mode: tapping the name puts the trait in the dice pool */
+  onPick?: () => void;
   onValue: (v: number) => void;
   onSpecialty: (s: string) => void;
 }) {
   return (
-    <li className="trait-row">
+    <li className={`trait-row${picked ? ' picked' : ''}`}>
       <span className="trait-label">
-        <span className="trait-name">{name}</span>
+        {onPick && !edit ? (
+          <button type="button" className="trait-name trait-pick" aria-pressed={picked} title={`Roll ${name}`} onClick={onPick}>
+            {name}
+          </button>
+        ) : (
+          <span className="trait-name">{name}</span>
+        )}
         {edit ? (
           <input
             className="spec-input"
@@ -122,6 +139,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
   const vitalsBeforeEdit = useRef(false);
   const toggleEdit = () => {
     if (!edit) {
+      // the dice are for play; a roll open from this sheet goes away while editing
+      if (tray?.characterId === id) closeTray();
       vitalsBeforeEdit.current = vitalsOpen;
       setVitalsOpen(true);
     } else setVitalsOpen(vitalsBeforeEdit.current);
@@ -144,6 +163,14 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
     }
   };
   const [message, setMessage] = useState<{ title: string; lines: string[] } | null>(null);
+  const tray = useTray();
+  const [rollHintSeen, setRollHintSeen] = useState(() => {
+    try {
+      return localStorage.getItem(ROLL_HINT_KEY) === '1';
+    } catch {
+      return false;
+    }
+  });
   const [needBlank, setNeedBlank] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   // a snapshot taken when Share opens: a fresh [c] on every render re-encoded the link and hid the QR code
@@ -268,6 +295,42 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
     }
   };
   const setSpec = (trait: string, s: string) => patch({ specialties: { ...c.specialties, [trait]: s } });
+
+  // ---- dice: a pool from the traits tapped, or from a die button ----
+  // an Attribute or Ability as rated, else a secondary Ability or Background by its name
+  const rated = (t: string) => [...c.otherTraits, ...c.backgrounds].find((r) => r.name.trim() === t)?.rating ?? 0;
+  const traitDice = (t: string) => c.traits[t] ?? rated(t);
+  const picks = tray && tray.characterId === c.id ? (tray.picks ?? []) : [];
+  const traitSpec = (traits: string[]): RollSpec => ({
+    key: `traits:${c.id}:${traits.join('+')}`,
+    characterId: c.id,
+    label: traits.join(' + '),
+    parts: traits.map((t) => ({ name: t, dice: traitDice(t) })),
+    difficulty: 6,
+    wounds: true,
+    specialties: specialtiesOf(c, traits, traitDice),
+    picks: traits,
+  });
+  const pick = (t: string) => {
+    if (!rollHintSeen) {
+      setRollHintSeen(true);
+      try {
+        localStorage.setItem(ROLL_HINT_KEY, '1');
+      } catch {
+        // private mode: shown again next visit
+      }
+    }
+    // one Attribute (first) and one other trait: a second of the same kind takes the place
+    const next = picks.includes(t)
+      ? picks.filter((x) => x !== t)
+      : ATTRIBUTES.has(t)
+        ? [t, ...picks.filter((x) => !ATTRIBUTES.has(x))]
+        : [...picks.filter((x) => ATTRIBUTES.has(x)), t];
+    if (next.length) openTray(traitSpec(next));
+    else closeTray();
+  };
+  const rollWillpower = () =>
+    openTray({ key: `wp:${c.id}`, characterId: c.id, label: 'Willpower', parts: [{ name: 'Willpower', dice: c.willpower }], difficulty: 6, wounds: false });
   const technocrat = isTechnocrat(c);
   const worst = woundLevel(c);
 
@@ -287,7 +350,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
   const panel = (
     <div className="vitals-panel">
       <HealthTrack c={c} patch={patch} />
-      <WillpowerTrack c={c} patch={patch} edit={edit} />
+      <WillpowerTrack c={c} patch={patch} edit={edit} onRoll={edit ? undefined : rollWillpower} />
     </div>
   );
 
@@ -462,7 +525,10 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
             <ul className="trait-list">
               <li className="trait-row arete-row">
                 <span className="trait-label">
-                  <span className="trait-name big">Arete</span>
+                  <span className="trait-name big">
+                    Arete
+                    {!edit && <DieButton label="Roll Arete for a spell" onClick={() => openTray(areteSpec(c))} />}
+                  </span>
                 </span>
                 <span className="trait-num" aria-hidden="true">
                   {c.arete}
@@ -587,11 +653,17 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                   if (!e) return null;
                   const combo = e.combos[bestCombo(e, c.spheres)];
                   return (
-                    <li key={id} className={edit ? 'fav-edit' : undefined}>
+                    <li key={id} className="fav-edit">
                       <button type="button" className="pin-row" onClick={() => setOpenEffect(id)}>
                         <span className="pin-name">{e.name}</span>
                         <ComboChips combo={combo} dots={c.spheres} />
                       </button>
+                      {!edit && (
+                        <DieButton
+                          label={`Cast ${e.name}`}
+                          onClick={() => openTray(castSpec(c, e.name, combo, e.vulgarity === 'vulgar' ? 'vulgar' : 'coincidental', `${e.id}:${bestCombo(e, c.spheres)}`))}
+                        />
+                      )}
                       {edit && (
                         <button type="button" className="btn-icon" aria-label={`Remove ${e.name} from favorites`} onClick={() => patch({ pinned: togglePinned(c, id) })}>
                           <Icon name="close" />
@@ -690,6 +762,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
 
       {tab === 'traits' && (
         <div className="tab-body">
+          {!edit && !rollHintSeen && <p className="roll-hint">Tap an Attribute and an Ability to roll them.</p>}
           <div className="trio">
           {ATTRIBUTE_GROUPS.map((g) => (
             <div key={g.title} className="block">
@@ -702,6 +775,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                     value={c.traits[t] ?? 0}
                     specialty={c.specialties[t]}
                     edit={edit}
+                    picked={picks.includes(t)}
+                    onPick={() => pick(t)}
                     onValue={(v) => patch({ traits: { ...c.traits, [t]: v } })}
                     onSpecialty={(s) => setSpec(t, s)}
                   />
@@ -731,6 +806,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                       value={c.traits[t] ?? 0}
                       specialty={c.specialties[t]}
                       edit={edit}
+                      picked={picks.includes(t)}
+                      onPick={() => pick(t)}
                       onValue={(v) => patch({ traits: { ...c.traits, [t]: v } })}
                       onSpecialty={(s) => setSpec(t, s)}
                     />
@@ -750,6 +827,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               empty="No other traits."
               picks={SECONDARY_ABILITIES}
               technocrat={technocrat}
+              picked={(n) => picks.includes(n)}
+              onPick={pick}
             />
           </div>
         </div>
@@ -790,6 +869,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               empty="No Backgrounds."
               picks={BACKGROUNDS}
               technocrat={technocrat}
+              picked={(n) => picks.includes(n)}
+              onPick={pick}
             />
           </div>
           <div className="block">

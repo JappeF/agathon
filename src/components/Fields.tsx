@@ -126,6 +126,8 @@ export function RatedList({
   empty,
   picks,
   technocrat = false,
+  picked,
+  onPick,
 }: {
   items: Rated[];
   edit: boolean;
@@ -136,6 +138,9 @@ export function RatedList({
   /** the ones the book defines: Add opens a picker (free-form names stay possible) */
   picks?: Pick[];
   technocrat?: boolean;
+  /** play mode: tapping a name puts it in the dice pool; `picked` says whether it is in */
+  picked?: (name: string) => boolean;
+  onPick?: (name: string) => void;
 }) {
   const [picking, setPicking] = useState(false);
   const set = (i: number, p: Partial<Rated>) => onChange(items.map((it, j) => (j === i ? { ...it, ...p } : it)));
@@ -144,9 +149,19 @@ export function RatedList({
   return (
     <ul className="rated-list">
       {items.map((it, i) => (
-        <li key={i} className="trait-row">
+        <li key={i} className={`trait-row${!edit && onPick && it.name.trim() && picked?.(it.name.trim()) ? ' picked' : ''}`}>
           {edit ? (
             <input className="text-input row-input" value={it.name} aria-label="Name" onChange={(e) => set(i, { name: e.target.value })} />
+          ) : onPick && it.name.trim() ? (
+            <button
+              type="button"
+              className="trait-name trait-pick"
+              aria-pressed={!!picked?.(it.name.trim())}
+              title={known(it.name) ? `Roll ${it.name.trim()}: ${known(it.name)!.hint} (M20 p. ${known(it.name)!.page})` : `Roll ${it.name.trim()}`}
+              onClick={() => onPick(it.name.trim())}
+            >
+              {it.name}
+            </button>
           ) : (
             <span className="trait-name" title={known(it.name) ? `${known(it.name)!.hint} (M20 p. ${known(it.name)!.page})` : undefined}>
               {it.name}

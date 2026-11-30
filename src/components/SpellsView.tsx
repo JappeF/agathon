@@ -7,12 +7,13 @@ import { useActiveCharacter } from '../activeCharacter';
 import type { Character } from '../character';
 import { db, requestPersistence, saveSpell } from '../db/db';
 import { useEffects, type Effect } from '../library/data';
-import { deficit, difficulties, parseQuery, search } from '../library/search';
+import { deficit, parseQuery, search } from '../library/search';
 import { newSpell, newVersion, normalizeSpell, OUTCOMES, versionCombo, versionLabel, type Outcome, type Spell, type SpellVersion } from '../spells';
 import { SPHERES, type Sphere } from '../types';
 import { go } from '../useHashRoute';
 import { ComboChips } from './ComboChips';
 import { EffectDetail } from './EffectDetail';
+import { CastDifficulties } from './DiceTray';
 import { Icon } from './Icon';
 import { searchLibrary } from './LibraryView';
 import { toggleFavorite } from '../favorites';
@@ -221,7 +222,7 @@ function SpellDossier({ id }: { id: string }) {
       <div className="dossier-grid">
         <div className="dossier-main">
           <h3 className="block-title">The plan</h3>
-          <VersionEditor s={s} v={current} dots={dots} characterName={character?.name} onChange={(p) => setVersion(current.id, p)} />
+          <VersionEditor s={s} v={current} dots={dots} characterName={character?.name} character={character} onChange={(p) => setVersion(current.id, p)} />
           <div className="version-actions">
             <button
               type="button"
@@ -244,7 +245,7 @@ function SpellDossier({ id }: { id: string }) {
                     <span className="old-version-name">{versionLabel(s, v)}</span>
                     <ComboChips combo={versionCombo(v)} dots={dots} />
                   </summary>
-                  <VersionEditor s={s} v={v} dots={dots} characterName={character?.name} onChange={(p) => setVersion(v.id, p)} />
+                  <VersionEditor s={s} v={v} dots={dots} characterName={character?.name} character={character} onChange={(p) => setVersion(v.id, p)} />
                   <div className="version-actions">
                     <button
                       type="button"
@@ -344,17 +345,19 @@ function VersionEditor({
   v,
   dots,
   characterName,
+  character,
   onChange,
 }: {
   s: Spell;
   v: SpellVersion;
   dots?: Record<Sphere, number>;
   characterName?: string;
+  /** whose Arete the difficulties roll */
+  character?: Character | null;
   onChange: (p: Partial<SpellVersion>) => void;
 }) {
   const combo = versionCombo(v);
   const used = Object.keys(combo.spheres).length > 0;
-  const d = difficulties(combo);
   const miss = dots && used ? deficit(combo, dots) : undefined;
   return (
     <div className="version">
@@ -385,17 +388,7 @@ function VersionEditor({
       </div>
       {used ? (
         <>
-          <div className="difficulty">
-            <span>
-              Coincidental <strong>{d.coincidental}</strong>
-            </span>
-            <span>
-              Vulgar <strong>{d.vulgar}</strong>
-            </span>
-            <span>
-              With witnesses <strong>{d.witnessed}</strong>
-            </span>
-          </div>
+          <CastDifficulties combo={combo} character={character} label={s.title.trim() || 'Untitled idea'} rollKey={`${s.id}:${v.id}`} />
           {miss !== undefined && (
             <p className={`castable${miss === 0 ? ' yes' : ''}`}>
               {miss === 0 ? `${characterName} has the dots for this` : `${miss} dot${miss > 1 ? 's' : ''} short`}

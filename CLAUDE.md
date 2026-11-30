@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. Details live in the code comments; 
 
 ## What this is
 
-Agathon: an offline-first PWA (React 18 + TypeScript + Vite + vite-plugin-pwa, Dexie, Cloudflare Pages) for Mage: The Ascension 20th Anniversary. A helper and sounding board, not a rules engine: dice stay on the table. A spell library (own summaries, never book text), character sheets that round-trip Mr. Gone's fillable PDF, spell ideas with a Copy for AI prompt, sharing. App language English; the UI says "spells", code and data say "effects".
+Agathon: an offline-first PWA (React 18 + TypeScript + Vite + vite-plugin-pwa, Dexie, Cloudflare Pages) for Mage: The Ascension 20th Anniversary. A helper and sounding board, not a rules engine: the dice tray works out a pool and rolls it, but decides and spends nothing. A spell library (own summaries, never book text), character sheets that round-trip Mr. Gone's fillable PDF, spell ideas with a Copy for AI prompt, sharing. App language English; the UI says "spells", code and data say "effects".
 
 Decisions and status: `BRAINSTORM.md` (Dutch). Open work: GitHub issues with the existing emoji labels (kind: ✨ 🗺️ 💬 ⏳; topic: 🔮 📜 🪄 📚 🎲 🤝 📱); reuse them. Public overview: `README.md`. Live: https://agathon.pages.dev.
 
@@ -22,6 +22,7 @@ node scripts/verify-library.mjs        # search, operators, detail, focus, casta
 node scripts/verify-share.mjs          # link, QR, file, second device, hostile/oversized links, renamed files
 node scripts/verify-spells.mjs         # spell ideas, Copy for AI, pasting answers (and garbage)
 node scripts/verify-books.mjs          # own rulebooks (needs the PDFs in refs/)
+node scripts/verify-dice.mjs           # dice tray: pools, castings, M20 scoring with loaded dice
 BASE=https://agathon.pages.dev node scripts/<script>.mjs   # any of them against the live site
 node scripts/screenshots.mjs           # docs/ screenshots, demo character only (never real sheets or photos)
 
@@ -30,7 +31,7 @@ node scripts/sheet-words.mjs <sheet.pdf>                    # printed words with
 node scripts/render-pdf-page.mjs <pdf> <png> [page]         # eyeball an export (pdf.js in Edge)
 ```
 
-No unit tests or linters: the verify scripts (playwright-core on system Edge) are the test suite; `npm run preview` must run first. Add a check with every fix. They need files in `refs/` (gitignored): a filled sheet `M20_2-Page_Interactive_<name>.pdf` (found by pattern, or `SHEET=`), the blank `M20_2-Page_Interactive.pdf` (`BLANK=`), the newer blank `mrgone-m20-v2-blank.pdf` (`BLANK2=`), the rulebooks (`M20=`, `HDYDT=`). CI runs verify, verify-share and verify-spells.
+No unit tests or linters: the verify scripts (playwright-core on system Edge) are the test suite; `npm run preview` must run first. Add a check with every fix. They need files in `refs/` (gitignored): a filled sheet `M20_2-Page_Interactive_<name>.pdf` (found by pattern, or `SHEET=`), the blank `M20_2-Page_Interactive.pdf` (`BLANK=`), the newer blank `mrgone-m20-v2-blank.pdf` (`BLANK2=`), the rulebooks (`M20=`, `HDYDT=`). CI runs verify, verify-share, verify-spells and verify-dice.
 
 Library data: edit `library/src/*.json`, then `node library/scripts/build.mjs` and `check.mjs` (must end "OK: 0 issues"); `extract-text.mjs` once puts book text in `refs/text`. Schema and rules: `library/README.md`.
 
@@ -47,6 +48,7 @@ Library data: edit `library/src/*.json`, then `node library/scripts/build.mjs` a
 - `src/share.ts` (wire format for characters and spell ideas; a backup file carries the ideas by character index; `sanitizeCharacter`, `parseSpellPayload`), `SharedImport.tsx`, `SharedSpellImport.tsx`, `ImportFlow.tsx` (PDF vs character file by content), `ShareButton.tsx` (share sheet on phones, copy link elsewhere).
 - Link previews: `functions/s/[id].js` (`/s/<spell id>`, name and summary from `spell-index.json`, which vite.config.ts emits at build), `functions/i/[data].js` (`/i/<data>`, a spell idea carried in the link; reads only title and goal, stores nothing) and `functions/c/[data].js` (`/c/<data>`, a character; name, a line and its magic, `?portrait` serves the small portrait the link may carry), all through `server/preview.js` (`readLink`), then on into the app (`#/library/<id>`, `#import-spell=`, `#import=`). Without the function (the service worker answers these paths with the app, also offline, and Pages does too once the day's Functions quota is spent) the app reads the path itself: `src/linkPath.ts`, before the first render. The QR code skips `/c/` and goes straight to `#import=`.
 - `src/sheetLists.ts` (M20 pick lists with own hints), `TraitPicker.tsx`, `Fields.tsx`, `src/focus.ts` (Focus lines), `src/favorites.ts` (favorite spells = rotes).
+- `src/dice.ts` (M20's scoring, casting difficulty and Paradox in one place; the tray's open/close store; the roll history), `DiceTray.tsx` (the one tray, mounted in App over everything but dialogs; `DieButton`, `CastDifficulties`). The sheet's picked traits live in the tray's spec (`picks`), not in sheet state.
 - `src/portrait.ts`, `PortalPortrait.tsx`, `useThumbnail.ts`; `Portal.tsx` (header portal, `Sparks`); `SphereButton.tsx` (round Sphere with a rank ring, library and dossier); `Trackers.tsx` (Health, Willpower, the wheel).
 - `Modal.tsx` + `useDialog.ts`, `ErrorBoundary.tsx`, `UpdateToast.tsx` (outside App), `FilePick.tsx`, `src/styles.css` (one stylesheet, tokens on `:root`).
 - The guide: `src/help/guide.md` (our own words; `## Title {#id}` gives `#/help/<id>`), `markdown.ts` (just enough Markdown, escaped first), `HelpView.tsx`.

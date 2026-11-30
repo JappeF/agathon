@@ -19,3 +19,4 @@ jobs:
       - run: node scripts/verify.mjs
       - run: node scripts/verify-share.mjs
       - run: node scripts/verify-spells.mjs
+      - run: node scripts/verify-dice.mjs

@@ -1,6 +1,6 @@
 # Help
 
-Agathon is a helper and sounding board for Mage: The Ascension 20th Anniversary: your character sheet, a library of spells, and a place to work spell ideas out. The dice stay on the table, and so do the decisions: nothing here enforces a rule, the Storyteller has the last word.
+Agathon is a helper and sounding board for Mage: The Ascension 20th Anniversary: your character sheet, a library of spells, and a place to work spell ideas out. Roll at the table or in the app's dice tray; the decisions stay at the table: nothing here enforces a rule, the Storyteller has the last word.
 
 Everything you make stays on this device. Nothing is sent to a server unless you share it yourself.
 
@@ -26,6 +26,16 @@ Everything you make stays on this device. Nothing is sent to a server unless you
 - **Health**: tap a circle to cycle through bashing (one stroke), lethal (a cross), aggravated (a star) and empty. The colour of the status runs from green (Healthy) to red as the wound penalty grows.
 - **Willpower**: the dots are your permanent rating (set in edit mode), the circles below are the points you can spend. Tap a circle to mark it spent.
 - **Quintessence and Paradox** share one wheel of 20, as on the sheet (M20 p. 331): Quintessence fills clockwise from the dot, Paradox counterclockwise. Where they meet, Paradox wins.
+
+## Rolling dice {#dice}
+
+- On the sheet, tap an **Attribute** and an **Ability** (or another trait, a secondary Ability or a Background) and the dice tray opens with that pool. Tap a second Attribute and it takes the place of the first; tap a picked one again to take it out.
+- The small **d10** beside Arete, Willpower and each favorite spell rolls those. On a spell in the library or in a spell idea, tap **Coincidental**, **Vulgar** or **With witnesses** to roll your Arete for it.
+- The tray says how many dice at what difficulty before you roll, so it helps with real dice too. Set the difficulty (the Storyteller's call), extra dice, a specialty, Willpower and wounds.
+- For magick it works the difficulty out: the highest Sphere +3 (coincidental), +4 (vulgar) or +5 (vulgar with witnesses), at least 3. Modifiers go from -3 to +3, Quintessence lowers it one per point, and all together it never drops more than 3 below the base (M20 p. 501). Past 10 the roll stays at 10 and asks one more success per step.
+- What a roll makes, as in M20: each die at or above the difficulty is a success, each 1 takes one away, and no success with a 1 is a **botch**. A specialty (four dots or more) makes every 10 count twice; Willpower adds a sure success and keeps the roll from botching.
+- After a casting the tray says the **Paradox** it brings: one for vulgar magick, and on a botch one per dot of the highest Sphere (coincidental), one more than that (vulgar), or two plus twice that (with witnesses).
+- **Nothing is spent for you**: Willpower, Quintessence and Paradox stay yours to mark on the sheet; the tray reminds you. The last rolls stay in the tray until you clear them or close the app.
 
 ## Your Mr. Gone PDF sheet {#pdf}
 

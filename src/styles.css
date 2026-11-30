@@ -2000,3 +2000,211 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 .build-cost tfoot tr:first-child td { color: var(--ink-dim); font-weight: 600; }
 .build-cost tfoot tr:first-child td + td { font-size: 1.05rem; color: var(--ink-dim); }
 .build-sessions { margin: 0 0 0.6rem; text-align: right; color: var(--gold); font-weight: 600; }
+
+/* ---------- dice: the tray and what opens it ---------- */
+/* a small d10 beside a number: it puts that roll in the tray (30px, a 44px tap strip) */
+.die-btn {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--gold-deep);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color 0.15s, background 0.15s;
+}
+.die-btn::after { content: ''; position: absolute; inset: -7px; }
+.die-btn:hover { color: var(--gold-hot); background: #d9b45a14; }
+.die-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+.track-title { display: inline-flex; align-items: center; gap: 0.2rem; }
+.track-title .die-btn { margin-block: -6px; }
+.arete-row .die-btn { margin-block: -6px; }
+
+/* play mode: a trait's name picks it for the pool */
+.trait-pick {
+  all: unset;
+  box-sizing: border-box;
+  /* all: unset took these from .trait-name: put them back */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: 4px;
+  transition: color 0.15s;
+}
+.trait-pick:hover { color: var(--gold-hot); }
+.trait-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.trait-row.picked { background: linear-gradient(90deg, #d9b45a24, transparent 75%); box-shadow: inset 2px 0 0 var(--gold); }
+.trait-row.picked .trait-pick { color: var(--gold-hot); }
+.roll-hint { margin: 0 0 0.4rem; font-size: 0.85rem; color: var(--ink-faint); }
+
+/* the base difficulties of a casting, as buttons when there is a character to roll */
+.diff-roll {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 30px;
+  padding: 0 0.7rem 0 0.8rem;
+  border: 1px solid var(--line-solid);
+  border-radius: 999px;
+  background: var(--bg-raised);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.diff-roll::after { content: ''; position: absolute; inset: -7px 0; }
+.diff-roll strong { font-size: 1.15rem; margin-right: 0.1rem; }
+.diff-roll .d10 { color: var(--gold-deep); }
+.diff-roll:hover { border-color: var(--gold); }
+.diff-roll:hover .d10 { color: var(--gold-hot); }
+.diff-roll:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.difficulty:has(.diff-roll) { gap: 0.6rem; }
+
+/* the tray: bottom right, above the nav on a phone; over the spell detail, under dialogs */
+.dice-tray {
+  position: fixed;
+  left: 0.5rem;
+  right: 0.5rem;
+  bottom: calc(var(--nav-h) + 0.5rem + env(safe-area-inset-bottom));
+  z-index: 70;
+  /* a little over half the screen at most, so the sheet stays in sight above it */
+  max-height: min(55dvh, calc(100dvh - var(--nav-h) - 5rem));
+  overflow-y: auto;
+  /* never sideways: dice tumbling in may stick out for a moment */
+  overflow-x: hidden;
+  padding: 0.6rem 0.8rem 0.5rem;
+  background: linear-gradient(170deg, #241838, #140c1f 60%);
+  border: 1px solid var(--line-solid);
+  border-top-color: #d9b45a88;
+  border-radius: var(--r);
+  box-shadow: var(--shadow), 0 -1px 18px #d9b45a1f;
+}
+@media (min-width: 600px) {
+  .dice-tray { left: auto; right: 1rem; width: 340px; padding: 0.75rem 0.9rem 0.6rem; }
+}
+@media (min-width: 900px) {
+  .dice-tray { bottom: 1rem; max-height: calc(100dvh - var(--bar-h, 72px) - 2rem); }
+}
+.tray-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+.tray-title { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; color: var(--gold-hot); }
+.tray-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tray-title .d10 { flex: none; color: var(--gold); }
+.tray-close { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; color: var(--ink-faint); cursor: pointer; }
+.tray-close::after { content: ''; position: absolute; inset: -7px; }
+.tray-close:hover { color: var(--ink); background: #ffffff0d; }
+.tray-close:focus-visible { outline: 2px solid var(--gold); }
+.tray-pool { margin: 0.1rem 0 0; font-size: 0.85rem; color: var(--ink-dim); }
+.tray-pool b { color: var(--ink); }
+.tray-who { color: var(--ink-faint); }
+.tray-note { margin: 0.2rem 0 0; font-size: 0.78rem; color: var(--ink-faint); }
+.tray-modes { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-top: 0.5rem; }
+.tray-mode {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  height: 30px;
+  padding: 0 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--line-solid);
+  border-radius: 999px;
+  background: var(--bg-deep);
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--ink-dim);
+  cursor: pointer;
+}
+.tray-mode::after { content: ''; position: absolute; inset: -7px 0; }
+.tray-mode.on { border-color: var(--gold); color: var(--gold-hot); background: #d9b45a1a; }
+.tray-mode:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.tray-controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.55rem; }
+.tray-step { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; font-weight: 700; color: var(--ink-dim); }
+.tray-step button {
+  all: unset;
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line-solid);
+  background: var(--bg-deep);
+  color: var(--ink);
+  font-weight: 800;
+  cursor: pointer;
+}
+.tray-step button::after { content: ''; position: absolute; inset: -7px -2px; }
+.tray-step button:hover:not(:disabled) { border-color: var(--gold); }
+.tray-step button:disabled { opacity: 0.35; cursor: default; }
+.tray-step button:focus-visible { outline: 2px solid var(--gold); }
+.tray-num { min-width: 1.6em; text-align: center; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tray-diff { margin: 0.45rem 0 0; font-size: 0.85rem; color: var(--ink-dim); }
+.tray-diff b { font-family: var(--font-head); font-size: 1.15rem; color: var(--gold-hot); }
+.tray-diff small { color: var(--ink-faint); }
+.tray-ticks { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: 0.3rem; }
+.tray-tick { color: var(--ink); font-weight: 600; }
+.tray-tick small { font-weight: 500; color: var(--ink-faint); }
+.tray-roll { width: 100%; margin-top: 0.5rem; }
+.tray-roll:disabled { cursor: default; filter: grayscale(0.7); opacity: 0.6; }
+
+.tray-result { margin-top: 0.6rem; padding-top: 0.55rem; border-top: 1px solid var(--line); }
+.dice-row { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.die {
+  display: inline-grid;
+  place-items: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 0.2rem;
+  border-radius: 50%;
+  font-weight: 800;
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line-solid);
+  background: var(--bg-deep);
+  color: var(--ink-faint);
+}
+.die.hit { color: var(--gold-hot); border-color: var(--gold-deep); background: #d9b45a1a; }
+.die.ten { color: #1f1408; border-color: var(--gold-hot); background: radial-gradient(circle at 35% 35%, #fff0c4, var(--gold) 70%); }
+.die.one { color: #ffd0de; border-color: var(--paradox); background: #e0457b33; }
+.die.wp { font-size: 0.66rem; letter-spacing: 0.04em; color: var(--violet-soft); border-color: var(--violet); background: #8b5cf61f; }
+.roll-result { width: fit-content; max-width: 100%; margin: 0.3rem 0 0; font-family: var(--font-head); font-weight: 700; font-size: 1.5rem; line-height: 1.15; color: var(--gold-hot); }
+.tray-roll-view.bad .roll-result { color: var(--ink-dim); }
+.tray-roll-view.botch .roll-result { color: #ff8fb1; }
+.roll-expr { margin: 0.1rem 0 0; font-size: 0.78rem; color: var(--ink-faint); }
+.roll-note { margin: 0.2rem 0 0; font-size: 0.82rem; font-weight: 600; color: var(--ink-dim); }
+.tray-roll-view.botch .roll-note { color: #ff8fb1; }
+.tray-actions { display: flex; justify-content: flex-end; gap: 1rem; margin-top: 0.3rem; }
+.tray-link { all: unset; box-sizing: border-box; cursor: pointer; font-size: 0.78rem; font-weight: 700; color: var(--ink-faint); padding: 0.3rem 0; }
+.tray-link:hover { color: var(--ink); }
+.tray-link:focus-visible { outline: 2px solid var(--gold); border-radius: 4px; }
+.tray-earlier { list-style: none; margin: 0.2rem 0 0; padding: 0; display: grid; font-size: 0.8rem; }
+.tray-earlier li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 0.6rem; padding: 0.25rem 0; border-top: 1px solid var(--line); }
+.tray-earlier li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-dim); }
+.tray-earlier li b { color: var(--ink); }
+.tray-earlier li.good b { color: var(--gold-hot); }
+.tray-earlier li.botch b { color: #ff8fb1; }
+.tray-earlier li small { grid-column: 1 / -1; color: var(--ink-faint); letter-spacing: 0.04em; }
+
+/* the newest roll tumbles in (transform and opacity only); nothing moves after that */
+@media (prefers-reduced-motion: no-preference) {
+  .tray-roll-view.fresh .die { animation: die-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .tray-roll-view.fresh .roll-result { animation: result-in 0.4s ease-out 0.15s both; transform-origin: left center; }
+}
+@keyframes die-in { from { transform: translateY(-10px) rotate(-90deg) scale(0.6); opacity: 0; } }
+@keyframes result-in { from { transform: scale(1.2); opacity: 0; } }
+
+/* the page keeps room under its end for the tray, so nothing hides behind it */
+html.tray-open .app-main { padding-bottom: calc(var(--nav-h) + 24rem + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+  html.tray-open .app-main { padding-bottom: 22rem; }
+}

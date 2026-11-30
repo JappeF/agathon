@@ -1,0 +1,291 @@
+// The dice tray: pools from the sheet, castings from the library, favorites and spell
+// ideas, M20's scoring (specialty, botch, Willpower, wounds, the casting difficulty and its
+// Paradox) and that nothing is spent for the player. The dice are loaded here: the page's
+// random numbers come from a queue the checks fill, so every outcome is known.
+// Needs `npm run preview` on :4173, or BASE=https://agathon.pages.dev.
+import { chromium } from 'playwright-core';
+import { mkdir } from 'node:fs/promises';
+import { deflateRawSync } from 'node:zlib';
+
+const BASE = process.env.BASE ?? 'http://localhost:4173';
+await mkdir('shots', { recursive: true });
+
+let failed = 0;
+const check = (label, ok, detail = '') => {
+  console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? `: ${detail}` : ''}`);
+  if (!ok) failed++;
+};
+
+const demo = {
+  app: 'agathon',
+  kind: 'characters',
+  version: 1,
+  exportedAt: '2026-11-30',
+  characters: [
+    {
+      name: 'Dice test',
+      traits: { Strength: 2, Dexterity: 3, Stamina: 2, Charisma: 2, Manipulation: 2, Appearance: 2, Perception: 3, Intelligence: 4, Wits: 3, Esoterica: 4, Occult: 2 },
+      // Esoterica's counts (four dots); Forces' doesn't (three)
+      specialties: { Esoterica: 'Hermetic sigils', Forces: 'Fire and lightning' },
+      spheres: { Correspondence: 2, Entropy: 1, Forces: 3, Life: 1, Matter: 1, Mind: 3, Prime: 2, Spirit: 0, Time: 1 },
+      arete: 4,
+      willpower: 7,
+      willpowerSpent: 2,
+      quintessence: 6,
+      paradox: 2,
+      health: ['', '', '', '', '', '', ''],
+      backgrounds: [{ name: 'Avatar', rating: 3 }],
+      otherTraits: [{ name: 'Energy Weapons', rating: 2 }],
+      pinned: ['conjure-fire-or-pulse-cannon-blast'],
+    },
+  ],
+};
+const link = `${BASE}/#import=1.${deflateRawSync(Buffer.from(JSON.stringify(demo))).toString('base64url')}`;
+
+const browser = await chromium.launch({ channel: 'msedge', headless: true, ignoreDefaultArgs: ['--hide-scrollbars'] });
+const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+// loaded dice: window.__faces is a queue of faces (1-10) the next d10s show
+await ctx.addInitScript(() => {
+  window.__faces = [];
+  const real = crypto.getRandomValues.bind(crypto);
+  crypto.getRandomValues = (a) => {
+    if (a instanceof Uint32Array && a.length === 1 && window.__faces.length) {
+      a[0] = window.__faces.shift() - 1;
+      return a;
+    }
+    return real(a);
+  };
+  document.addEventListener('DOMContentLoaded', () => {
+    const st = document.createElement('style');
+    st.textContent = '.update-toast { display: none !important; }';
+    document.head.append(st);
+  });
+});
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
+page.on('console', (m) => m.type() === 'error' && errors.push(`console: ${m.text()}`));
+
+const load = (faces) => page.evaluate((f) => (window.__faces = f), faces);
+const tray = () => page.locator('.dice-tray');
+const trayText = async (sel) => ((await page.locator(`.dice-tray ${sel}`).first().textContent().catch(() => '')) ?? '').replace(/\s+/g, ' ').trim();
+const roll = async (faces) => {
+  await load(faces);
+  await page.click('.dice-tray .tray-roll');
+  await page.waitForTimeout(100);
+  return trayText('.roll-result');
+};
+// a trait under the tray: bring it to the top of the window first, as a player would scroll
+const pickTrait = async (name) => {
+  const el = page.locator(`.trait-pick:text-is("${name}")`);
+  await el.evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await el.click();
+};
+const tick = async (label, on = true) => {
+  const box = page.locator(`.dice-tray .tray-tick:has-text("${label}") input`);
+  if ((await box.isChecked()) !== on) await box.click();
+};
+
+await page.goto(link, { waitUntil: 'networkidle' });
+await page.waitForSelector('.modal');
+await page.click('.modal .btn-gold');
+await page.waitForSelector('.sheet-name');
+const id = decodeURIComponent(/#\/characters\/([^/]+)/.exec(page.url())[1]);
+const goTab = async (tab) => {
+  await page.goto(`${BASE}/#/characters/${encodeURIComponent(id)}/${tab}`);
+  await page.waitForSelector('.tab-body');
+};
+
+// ---------- the sheet: an Attribute and an Ability ----------
+await goTab('traits');
+check('play mode: the hint says a name rolls it', (await page.textContent('.roll-hint').catch(() => '')).includes('Tap an Attribute'));
+await pickTrait('Intelligence');
+check('a tapped Attribute opens the tray', await tray().isVisible());
+check('the tray shows the pool', (await trayText('.tray-pool')).includes('Intelligence 4'), await trayText('.tray-pool'));
+check('the hint goes once a trait is tapped', (await page.$('.roll-hint')) === null);
+await pickTrait('Esoterica');
+check('an Ability joins it', (await trayText('.tray-title')) === 'Intelligence + Esoterica', await trayText('.tray-title'));
+check('both rows show as picked', (await page.$$('.trait-row.picked')).length === 2);
+check('8 dice to roll', (await trayText('.tray-roll')) === 'Roll 8 dice', await trayText('.tray-roll'));
+check('the specialty is offered (Esoterica 4)', (await trayText('.tray-ticks')).includes('Esoterica: Hermetic sigils'));
+check('no wounds tick when unhurt', !(await trayText('.tray-ticks')).includes('Wounds'));
+await pickTrait('Wits');
+check('a second Attribute takes the first one`s place', (await trayText('.tray-title')) === 'Wits + Esoterica', await trayText('.tray-title'));
+await pickTrait('Intelligence');
+
+// scoring: difficulty 6; 10 10 7 6 1 3 2 4 = 4 hits - 1 one = 3; a specialty adds the two 10s
+let r = await roll([10, 10, 7, 6, 1, 3, 2, 4]);
+check('successes count, a 1 takes one away', r === '3 successes', r);
+await tick('Esoterica');
+r = await roll([10, 10, 7, 6, 1, 3, 2, 4]);
+check('a specialty makes each 10 count twice', r === '5 successes', r);
+await tick('Esoterica', false);
+check('the dice show as faces', (await page.$$('.dice-tray .tray-roll-view .die')).length === 8);
+check('a 10 shows gold, a 1 pink', (await page.$$('.dice-tray .die.ten')).length === 2 && (await page.$$('.dice-tray .die.one')).length === 1);
+r = await roll([1, 2, 3, 4, 5, 2, 3, 4]);
+check('no success and a 1: a botch', r === 'Botch', r);
+r = await roll([2, 2, 3, 4, 5, 2, 3, 4]);
+check('no success, no 1: a failure', r === 'Failure', r);
+await page.click('.dice-tray .tray-step[aria-label="Difficulty"] button[aria-label="Difficulty up"]');
+r = await roll([6, 6, 7, 2, 2, 2, 2, 2]);
+check('the difficulty stepper counts (7: only the 7)', r === '1 success', r);
+const wpBefore = await page.textContent('.vitals-bar');
+await tick('Willpower');
+r = await roll([1, 2, 3, 4, 5, 2, 3, 4]);
+check('Willpower: one sure success, and no botch', r === '1 success', r);
+check('Willpower shows as a die', (await page.$$('.dice-tray .die.wp')).length === 1);
+check('it says what to mark', (await trayText('.roll-note')).includes('Spent 1 Willpower'), await trayText('.roll-note'));
+check('nothing is spent for the player', (await page.textContent('.vitals-bar')) === wpBefore);
+check('earlier rolls are kept', (await trayText('.tray-actions')).includes('earlier'));
+await page.click('.dice-tray .tray-link:has-text("earlier")');
+check('and listed', (await page.$$('.dice-tray .tray-earlier li')).length >= 5);
+await page.click('.dice-tray .tray-link:has-text("Fewer")');
+await page.screenshot({ path: 'shots/dice-traits.png' });
+
+// the tray on a phone: inside the window, above the nav, nothing sideways
+{
+  const box = await tray().boundingBox();
+  const nav = await page.locator('.app-nav').boundingBox();
+  check('phone: the tray sits above the nav', box && nav && box.y + box.height <= nav.y + 1, JSON.stringify({ box, nav }));
+  check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
+
+// a secondary Ability rolls as one
+await pickTrait('Energy Weapons');
+check('a secondary Ability picks like an Ability', (await trayText('.tray-title')) === 'Intelligence + Energy Weapons', await trayText('.tray-title'));
+// tapping a picked one again takes it out; the last one out puts the tray away
+await pickTrait('Energy Weapons');
+await pickTrait('Intelligence');
+check('the last trait out puts the tray away', !(await tray().isVisible().catch(() => false)));
+
+// wounds: Injured is -1
+await page.evaluate(() => scrollTo(0, 0));
+await page.locator('.vitals-bar').first().click();
+await page.locator('.vitals-panel .health-box').nth(2).click();
+// the sheet saves after a short pause
+await page.waitForTimeout(1200);
+const hurt = await page.evaluate(async (cid) => {
+  const req = indexedDB.open('agathon');
+  const db = await new Promise((ok) => (req.onsuccess = () => ok(req.result)));
+  return new Promise((ok) => {
+    const t = db.transaction('characters').objectStore('characters').get(cid);
+    t.onsuccess = () => ok(t.result.health);
+  });
+}, id).catch(() => null);
+if (hurt?.some(Boolean)) {
+  await page.waitForTimeout(700);
+  await pickTrait('Dexterity');
+  await page.waitForTimeout(300);
+  check('wounds take dice away', (await trayText('.tray-ticks')).includes('Wounds') && (await trayText('.tray-roll')) === 'Roll 2 dice', `${await trayText('.tray-ticks')} / ${await trayText('.tray-roll')}`);
+  await page.click('.dice-tray .tray-close');
+} else check('a health box can be marked for the wounds check', false, JSON.stringify(hurt));
+
+// edit mode puts the dice away and the names are plain again
+await pickTrait('Wits');
+await page.click('.sheet-actions .btn:has-text("Edit")');
+check('edit mode puts the tray away', !(await tray().isVisible().catch(() => false)));
+check('no trait buttons while editing', (await page.$$('.trait-pick')).length === 0);
+await page.click('.sheet-actions .btn:has-text("Done")');
+
+// ---------- Willpower and Arete ----------
+await page.click('.die-btn[aria-label="Roll Willpower"]');
+check('Willpower rolls its rating', (await trayText('.tray-pool')).includes('Willpower 7'), await trayText('.tray-pool'));
+await goTab('magick');
+await page.click('.die-btn[aria-label="Roll Arete for a spell"]');
+check('Arete opens a casting', (await trayText('.tray-pool')).includes('Arete 4') && (await page.$$('.dice-tray .tray-mode')).length === 3);
+check('with the highest Sphere to set', (await trayText('.tray-controls')).includes('Highest Sphere'));
+check('its difficulty: highest Sphere 3 +3 = 6', (await trayText('.tray-diff b')) === '6', await trayText('.tray-diff'));
+
+// ---------- a favorite: Conjure a Fireball (Forces 3, Prime 2) ----------
+await page.click('.die-btn[aria-label^="Cast Conjure"]');
+check('a favorite opens its casting', (await trayText('.tray-title')).startsWith('Conjure'), await trayText('.tray-title'));
+check('no highest Sphere to set for a known spell', !(await trayText('.tray-controls')).includes('Highest Sphere'));
+check('coincidental: 3 + 3 = 6', (await trayText('.tray-diff b')) === '6', await trayText('.tray-diff'));
+check('a Sphere at three dots: its specialty does not count', !(await trayText('.tray-ticks')).includes('Fire and lightning'));
+await page.click('.dice-tray .tray-mode:has-text("Vulgar")');
+check('vulgar: 3 + 4 = 7', (await trayText('.tray-diff b')) === '7', await trayText('.tray-diff'));
+await page.click('.dice-tray .tray-mode:has-text("With witnesses")');
+check('with witnesses: 3 + 5 = 8', (await trayText('.tray-diff b')) === '8');
+const up = (label) => page.click(`.dice-tray .tray-step[aria-label="${label}"] button[aria-label="${label} up"]`);
+const down = (label) => page.click(`.dice-tray .tray-step[aria-label="${label}"] button[aria-label="${label} down"]`);
+for (let i = 0; i < 3; i++) await up('Quintessence');
+check('Quintessence lowers it one a point', (await trayText('.tray-diff b')) === '5', await trayText('.tray-diff'));
+check('no more than 3 below the base', await page.locator('.dice-tray .tray-step[aria-label="Quintessence"] button[aria-label="Quintessence up"]').isDisabled());
+await down('Modifiers');
+check('a bonus inside the same -3 does nothing more', (await trayText('.tray-diff b')) === '5', await trayText('.tray-diff'));
+// from -1 to +3, the most a modifier adds
+for (let i = 0; i < 4; i++) await up('Modifiers');
+check('modifiers stop at +3', await page.locator('.dice-tray button[aria-label="Modifiers up"]').isDisabled());
+check('a penalty past 10 asks more successes', (await trayText('.tray-diff')).includes('Difficulty 8'), await trayText('.tray-diff'));
+for (let i = 0; i < 3; i++) await down('Quintessence');
+check('past 10: difficulty 10 and more successes', /Difficulty 10 and 1 more success/.test(await trayText('.tray-diff')), await trayText('.tray-diff'));
+// back to plain vulgar
+for (let i = 0; i < 3; i++) await down('Modifiers');
+await page.click('.dice-tray .tray-mode:has-text("Vulgar")');
+r = await roll([7, 8, 2, 3]);
+check('a vulgar success', r === '2 successes', r);
+check('brings 1 Paradox', (await trayText('.roll-note')).includes('Vulgar magick: 1 Paradox'), await trayText('.roll-note'));
+r = await roll([1, 2, 3, 4]);
+check('a vulgar botch', r === 'Botch', r);
+check('brings 1 + highest Sphere Paradox', (await trayText('.roll-note')).includes('A vulgar botch: 4 Paradox'), await trayText('.roll-note'));
+await page.click('.dice-tray .tray-mode:has-text("With witnesses")');
+r = await roll([1, 2, 3, 4]);
+check('a witnessed botch brings 2 + twice the Sphere, and a backlash may come', (await trayText('.roll-note')).includes('8 Paradox, and the Storyteller may roll for a backlash'), await trayText('.roll-note'));
+await page.click('.dice-tray .tray-mode:has-text("Coincidental")');
+r = await roll([7, 8, 2, 3]);
+check('a coincidental success brings none', !(await trayText('.tray-roll-view')).includes('Paradox'), await trayText('.tray-roll-view'));
+await page.screenshot({ path: 'shots/dice-magick.png' });
+
+// ---------- the library: the difficulties roll, over the spell's detail ----------
+await page.goto(`${BASE}/#/library/conjure-fire-or-pulse-cannon-blast`);
+await page.waitForSelector('.detail');
+const diffs = await page.$$('.detail .diff-roll');
+check('the detail`s difficulties are buttons for the active character', diffs.length === 3);
+await page.click('.detail .diff-roll:has-text("Vulgar")');
+check('one opens the tray in that way', (await trayText('.tray-mode.on')) === 'Vulgar' && (await trayText('.tray-diff b')) === '7');
+await page.waitForTimeout(300);
+await page.screenshot({ path: 'shots/dice-detail.png' });
+check('the tray sits over the detail', await page.evaluate(() => {
+  const t = document.querySelector('.dice-tray').getBoundingClientRect();
+  const el = document.elementFromPoint(t.left + t.width / 2, t.top + 10);
+  return !!el?.closest('.dice-tray');
+}));
+await page.keyboard.press('Escape');
+check('Escape puts the tray away first', !(await tray().isVisible().catch(() => false)) && (await page.$('.detail')) !== null);
+await page.keyboard.press('Escape');
+check('and then closes the detail', (await page.$('.detail')) === null);
+
+// ---------- a spell idea's version rolls too ----------
+await page.goto(`${BASE}/#/library/conjure-fire-or-pulse-cannon-blast`);
+await page.waitForSelector('.detail');
+await page.click('.start-spell');
+await page.waitForSelector('.dossier');
+await page.waitForTimeout(300);
+check('a spell idea`s difficulties roll', (await page.$$('.dossier .diff-roll')).length === 3);
+await page.click('.dossier .diff-roll:has-text("Coincidental")');
+check('as that idea', (await trayText('.tray-pool')).includes('Arete 4') && (await trayText('.tray-diff b')) === '6', await trayText('.tray-diff'));
+await page.click('.dice-tray .tray-close');
+
+// ---------- wide: bottom right, beside the page ----------
+await page.setViewportSize({ width: 1280, height: 800 });
+await goTab('traits');
+await pickTrait('Dexterity');
+{
+  const box = await tray().boundingBox();
+  check('desktop: the tray bottom right, 340px wide', box && Math.abs(box.width - 340) < 2 && box.x + box.width > 1200 && box.y + box.height > 760, JSON.stringify(box));
+}
+await page.screenshot({ path: 'shots/dice-desktop.png' });
+// 320px: still inside
+await page.setViewportSize({ width: 320, height: 640 });
+await page.waitForTimeout(200);
+check('320px: no sideways scroll with the tray open', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+{
+  const box = await tray().boundingBox();
+  check('320px: the tray fits', box && box.x >= 0 && box.x + box.width <= 320, JSON.stringify(box));
+}
+await page.screenshot({ path: 'shots/dice-320.png' });
+
+check('no errors', errors.length === 0, errors.join(' | '));
+await browser.close();
+console.log(failed ? `\n${failed} check(s) failed` : '\nall dice checks passed');
+process.exit(failed ? 1 : 0);

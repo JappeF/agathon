@@ -3,8 +3,9 @@
 An installable, offline-first companion for **Mage: The Ascension 20th Anniversary**:
 a searchable library of **563 spells** from the books, full **character sheets** you
 can import from (and export back to) your PDF sheet, **spell ideas** you can work out
-and think through with your own AI, and sharing with your table. Rolls stay on the
-table; Agathon is the helper and sounding board.
+and think through with your own AI, sharing with your table, and a dice tray for when
+the table is online. Agathon is the helper and sounding board: it works out the pool
+and the difficulty, never decides or spends anything for you.
 
 **Live: [agathon.pages.dev](https://agathon.pages.dev)**
 
@@ -89,8 +90,15 @@ table; Agathon is the helper and sounding board.
 - **Copy character** (in the sheet's menu): a full copy with its PDF and spell ideas,
   to try out a build without touching the original.
 - **One character in play**: the nav carries the active character, one tap opens
-  the sheet. The character switcher (the caret beside its portrait, or "Characters"
-  on the sheet) lists the others and adds or imports new ones.
+  the sheet. The character switcher (the caret beside its portrait) lists the others
+  and adds or imports new ones.
+- **A dice tray**: tap an Attribute and an Ability on the sheet, the d10 beside Arete,
+  Willpower or a favorite spell, or a difficulty on a spell in the library or in a
+  spell idea. The tray works out the pool and, for magick, the difficulty (highest
+  Sphere +3, +4 or +5, modifiers and Quintessence within M20's -3), then rolls if you
+  want: successes, a 1 that takes one away, a botch, a specialty's 10 counting twice,
+  Willpower's sure success, wound penalties, and the Paradox a casting brings. Nothing
+  is spent for you; the tray says what to mark.
 
 ### Spell ideas
 
@@ -173,6 +181,7 @@ node scripts/verify-share.mjs     # link, QR and file, a second device, name cla
 node scripts/verify-library.mjs   # Sphere search, operators, tags, detail, castable, favorites, a layout that stays put
 node scripts/verify-spells.mjs    # spell ideas: from a spell or by name, versions, links, the log, Copy for AI, pasting answers (and garbage)
 node scripts/verify-books.mjs     # your own rulebooks in Copy for AI, removing asks first (needs the PDFs in refs/)
+node scripts/verify-dice.mjs      # the dice tray: pools from the sheet, castings, M20's scoring with loaded dice, nothing spent
 node scripts/screenshots.mjs      # regenerate the screenshots in docs/ with a demo character
 ```
 

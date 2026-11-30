@@ -12,6 +12,7 @@ import { CharacterSheet } from './components/CharacterSheet';
 import { LibraryView } from './components/LibraryView';
 import { SpellsView } from './components/SpellsView';
 import { HelpView } from './components/HelpView';
+import { DiceTray } from './components/DiceTray';
 import { go, useHashRoute, type View } from './useHashRoute';
 
 const NAV: { view: Exclude<View, 'characters' | 'help'>; label: string; icon: JSX.Element }[] = [
@@ -145,6 +146,7 @@ export default function App() {
           (parts[0] ? <CharacterSheet key={parts[0]} id={parts[0]} tab={parts[1]} /> : <CharactersView characters={characters} active={active} />)}
       </main>
       <CharacterMenu characters={characters} active={active} />
+      <DiceTray />
       {sharedSpell && <SharedSpellImport payload={sharedSpell.payload} error={sharedSpell.error} onClose={() => setSharedSpell(null)} />}
       {shared && (
         <SharedImport
