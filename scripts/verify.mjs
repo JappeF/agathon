@@ -136,6 +136,12 @@ const merits = page.locator('.block:has(.fold-btn:has-text("Merits"))');
 await merits.locator('.fold-btn').click();
 check('Merits fold away', (await merits.locator('button:has-text("Add merit")').count()) === 0 && (await page.locator('button:has-text("Add flaw")').count()) === 1);
 await merits.locator('.fold-btn').click();
+const bgTitles = await page.$$eval('.tab-body .fold-btn', (bs) => bs.map((b) => b.textContent.trim()).join());
+check('Background tab groups', bgTitles === 'Identity,Backgrounds,Merits,Flaws,Appearance,Story,Gear,Weapons', bgTitles);
+const story = page.locator('.block:has(.fold-btn:has-text("Story"))');
+await story.locator('.fold-btn').click();
+check('Story folds away, Description stays with Appearance', (await page.locator('textarea[aria-label="History"]').count()) === 0 && (await page.locator('.block:has(.fold-btn:has-text("Appearance")) textarea[aria-label="Description"]').count()) === 1);
+await story.locator('.fold-btn').click();
 // Sect from M20's list: picking one with no Affiliation yet fills that in too
 await page.click('button[aria-label="Choose Sect"]');
 await page.fill('.picker-search', 'virtual');

@@ -885,7 +885,11 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
 
       {tab === 'background' && (
         <div className="tab-body flow">
-          <div className="block field-grid">
+          <FoldBlock title="Identity" fold={fold}>
+            {!edit && ![c.concept, c.affiliation, c.sect, c.essence, c.nature, c.demeanor, c.player, c.chronicle].some((v) => v?.trim()) && (
+              <p className="empty-small">No concept, affiliation or nature yet.</p>
+            )}
+          <div className="field-grid">
             <PickField label="Concept" value={c.concept} edit={edit} onChange={(concept) => patch({ concept })} picks={CONCEPTS} />
             <PickField label="Affiliation" value={c.affiliation} edit={edit} onChange={(affiliation) => patch({ affiliation })} picks={AFFILIATIONS} />
             <PickField
@@ -908,6 +912,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               <Field key={k} label={label} value={c[k]} edit={edit} onChange={(v) => patch({ [k]: v })} />
             ))}
           </div>
+          </FoldBlock>
           <FoldBlock title="Backgrounds" fold={fold}>
             <RatedList
               items={c.backgrounds}
@@ -927,7 +932,9 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
           <FoldBlock title="Flaws" fold={fold}>
             <RatedList items={c.flaws} kind="cost" edit={edit} onChange={(flaws) => patch({ flaws })} addLabel="Add flaw" empty="No Flaws." picks={FLAWS} technocrat={technocrat} />
           </FoldBlock>
-          <div className="block field-grid">
+          <FoldBlock title="Appearance" fold={fold}>
+            {!edit && !Object.values(c.description).some((v) => typeof v === 'string' && v.trim()) && <p className="empty-small">No description yet.</p>}
+          <div className="field-grid">
             {(
               [
                 ['age', 'Age'],
@@ -943,11 +950,13 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               <Field key={k} label={label} value={c.description[k]} edit={edit} onChange={(v) => patch({ description: { ...c.description, [k]: v } })} />
             ))}
           </div>
-          <div className="block">
             <LongText label="Description" value={c.description.text} edit={edit} onChange={(text) => patch({ description: { ...c.description, text } })} />
+          </FoldBlock>
+          <FoldBlock title="Story" fold={fold}>
+            {!edit && !c.history.trim() && !c.goals.trim() && <p className="empty-small">No history or goals yet.</p>}
             <LongText label="History" value={c.history} edit={edit} onChange={(history) => patch({ history })} />
             <LongText label="Goals and destiny" value={c.goals} edit={edit} onChange={(goals) => patch({ goals })} />
-          </div>
+          </FoldBlock>
           <FoldBlock title="Gear" fold={fold}>
             <LineList items={c.gear} edit={edit} onChange={(gear) => patch({ gear })} addLabel="Add gear" empty="No gear listed." />
           </FoldBlock>
