@@ -113,6 +113,17 @@ await page.keyboard.press('Enter');
 const otherRows = await page.$$eval('.rated-list .row-input', (is) => is.map((i) => i.value).join());
 check('picked and own other traits', otherRows === 'Lore,Gaming,cooking', otherRows);
 for (let i = 0; i < 3; i++) await page.click('.rated-list .btn-icon[aria-label^="Remove"] >> nth=0');
+// trait groups fold away (all open at first), and stay folded on this device
+const talents = page.locator('.block:has(.fold-btn:has-text("Talents"))');
+check('trait groups open at first', (await page.locator('.fold-btn[aria-expanded="false"]').count()) === 0 && (await talents.locator('.trait-row').count()) > 0);
+await talents.locator('.fold-btn').click();
+check('a folded group hides its traits', (await talents.locator('.trait-row').count()) === 0 && (await talents.locator('.fold-btn').getAttribute('aria-expanded')) === 'false');
+await page.reload({ waitUntil: 'networkidle' });
+await page.waitForSelector('.fold-btn');
+check('a folded group stays folded', (await talents.locator('.fold-btn').getAttribute('aria-expanded')) === 'false' && (await talents.locator('.empty-small').count()) === 0 && (await page.locator('.block:has(.fold-btn:has-text("Skills")) .fold-btn').getAttribute('aria-expanded')) === 'true');
+await talents.locator('.fold-btn').click();
+check('and opens again', (await talents.locator('.fold-btn').getAttribute('aria-expanded')) === 'true');
+await page.click('.lock');
 await page.click('.tab:has-text("Background")');
 // Sect from M20's list: picking one with no Affiliation yet fills that in too
 await page.click('button[aria-label="Choose Sect"]');

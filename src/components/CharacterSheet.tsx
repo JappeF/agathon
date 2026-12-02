@@ -34,6 +34,43 @@ import { areteSpec, castSpec, closeTray, openTray, specialtiesOf, useTray, type 
 import { DieButton } from './DiceTray';
 
 const UNTRAINED_KEY = 'agathon:show-untrained';
+const FOLDED_KEY = 'agathon:folded-groups';
+
+/** The trait groups folded shut, remembered on this device for every character (all open at first). */
+function useFolded() {
+  const [folded, setFolded] = useState<string[]>(() => {
+    try {
+      const v = JSON.parse(localStorage.getItem(FOLDED_KEY) ?? '[]');
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  });
+  const toggle = (title: string) => {
+    const next = folded.includes(title) ? folded.filter((t) => t !== title) : [...folded, title];
+    setFolded(next);
+    try {
+      localStorage.setItem(FOLDED_KEY, JSON.stringify(next));
+    } catch {
+      // private mode: only for this visit
+    }
+  };
+  return { isOpen: (title: string) => !folded.includes(title), toggle };
+}
+
+/** A block title that folds its group away, to save scrolling on a phone. */
+function FoldTitle({ title, open, onToggle }: { title: string; open: boolean; onToggle: () => void }) {
+  return (
+    <h3 className="block-title fold-title">
+      <button type="button" className="fold-btn" aria-expanded={open} onClick={onToggle}>
+        {title}
+        <span className="fold-caret" aria-hidden="true">
+          <Icon name="down" size={16} />
+        </span>
+      </button>
+    </h3>
+  );
+}
 // the line that says a trait's name rolls it, until the first time one is tapped
 const ROLL_HINT_KEY = 'agathon:roll-hint-seen';
 const ATTRIBUTES = new Set<string>(ATTRIBUTE_GROUPS.flatMap((g) => g.traits));
@@ -163,6 +200,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
     }
   };
   const [message, setMessage] = useState<{ title: string; lines: string[] } | null>(null);
+  const fold = useFolded();
   const tray = useTray();
   const [rollHintSeen, setRollHintSeen] = useState(() => {
     try {
@@ -766,7 +804,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
           <div className="trio">
           {ATTRIBUTE_GROUPS.map((g) => (
             <div key={g.title} className="block">
-              <h3 className="block-title">{g.title}</h3>
+              <FoldTitle title={g.title} open={fold.isOpen(g.title)} onToggle={() => fold.toggle(g.title)} />
+              {fold.isOpen(g.title) && (
               <ul className="trait-list">
                 {g.traits.map((t) => (
                   <TraitRow
@@ -782,6 +821,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                   />
                 ))}
               </ul>
+              )}
             </div>
           ))}
           </div>
@@ -796,8 +836,9 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
             const shown = g.traits.filter((t) => edit || showUntrained || (c.traits[t] ?? 0) > 0);
             return (
               <div key={g.title} className="block">
-                <h3 className="block-title">{g.title}</h3>
-                {shown.length === 0 && <p className="empty-small">None trained.</p>}
+                <FoldTitle title={g.title} open={fold.isOpen(g.title)} onToggle={() => fold.toggle(g.title)} />
+                {fold.isOpen(g.title) && shown.length === 0 && <p className="empty-small">None trained.</p>}
+                {fold.isOpen(g.title) && (
                 <ul className="trait-list">
                   {shown.map((t) => (
                     <TraitRow
@@ -813,12 +854,14 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                     />
                   ))}
                 </ul>
+                )}
               </div>
             );
           })}
           </div>
           <div className="block">
-            <h3 className="block-title">Other traits</h3>
+            <FoldTitle title="Other traits" open={fold.isOpen('Other traits')} onToggle={() => fold.toggle('Other traits')} />
+            {fold.isOpen('Other traits') && (
             <RatedList
               items={c.otherTraits}
               edit={edit}
@@ -830,6 +873,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               picked={(n) => picks.includes(n)}
               onPick={pick}
             />
+            )}
           </div>
         </div>
       )}

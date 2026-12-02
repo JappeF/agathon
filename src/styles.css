@@ -600,6 +600,24 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-ra
   padding-bottom: 0.2rem;
   border-bottom: 1px solid #d9b45a33;
 }
+/* a title that folds its group (the Traits tab): the whole line is the button */
+.fold-title { padding-bottom: 0; }
+.fold-btn {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  min-height: 36px;
+  padding-bottom: 0.2rem;
+  cursor: pointer;
+}
+.fold-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--r-sm); }
+.fold-caret { margin-left: auto; color: var(--ink-faint); display: grid; transition: transform 0.15s ease; }
+.fold-btn[aria-expanded='false'] .fold-caret { transform: rotate(-90deg); }
+.fold-btn:hover .fold-caret { color: var(--gold-hot); }
+@media (prefers-reduced-motion: reduce) { .fold-caret { transition: none; } }
 .trait-list, .rated-list, .line-list { list-style: none; margin: 0; padding: 0; }
 .trait-row {
   display: flex;
