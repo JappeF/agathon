@@ -1508,12 +1508,9 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
   .spread { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 3rem; align-items: start; }
   .spread-col { display: grid; gap: 0.4rem; }
   .trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 2.5rem; align-items: start; }
-  .tab-body.flow { display: block; columns: 2 340px; column-gap: 3rem; }
-  .tab-body.flow > * { break-inside: avoid; }
   .sheet-hero { gap: 1.4rem; }
 }
 @media (min-width: 1300px) {
-  .tab-body.flow { columns: 3 320px; }
   .spread { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); }
 }
 

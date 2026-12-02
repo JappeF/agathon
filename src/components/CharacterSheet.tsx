@@ -884,7 +884,9 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
       )}
 
       {tab === 'background' && (
-        <div className="tab-body flow">
+        <div className="tab-body spread">
+          {/* two fixed columns: CSS columns rebalanced (blocks jumped across) whenever one folded */}
+          <div className="spread-col">
           <FoldBlock title="Identity" fold={fold}>
             {!edit && ![c.concept, c.affiliation, c.sect, c.essence, c.nature, c.demeanor, c.player, c.chronicle].some((v) => v?.trim()) && (
               <p className="empty-small">No concept, affiliation or nature yet.</p>
@@ -932,6 +934,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
           <FoldBlock title="Flaws" fold={fold}>
             <RatedList items={c.flaws} kind="cost" edit={edit} onChange={(flaws) => patch({ flaws })} addLabel="Add flaw" empty="No Flaws." picks={FLAWS} technocrat={technocrat} />
           </FoldBlock>
+          </div>
+          <div className="spread-col">
           <FoldBlock title="Appearance" fold={fold}>
             {!edit && !Object.values(c.description).some((v) => typeof v === 'string' && v.trim()) && <p className="empty-small">No description yet.</p>}
           <div className="field-grid">
@@ -998,6 +1002,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               </button>
             )}
           </FoldBlock>
+          </div>
         </div>
       )}
 

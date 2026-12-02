@@ -229,6 +229,19 @@ await page.click('.tab:has-text("Notes")');
 await page.waitForTimeout(200);
 const notesOver = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 check('Notes notebook fits the window, no stray scrollbar', notesOver === 0, `${notesOver}px over`);
+// wide Background tab: folding a block leaves the others in their column (CSS columns rebalanced them)
+await page.click('.tab:has-text("Background")');
+const bgCols = () =>
+  page.$$eval('.tab-body .fold-btn', (bs) => bs.map((b) => `${b.textContent.trim()}@${Math.round(b.getBoundingClientRect().left)}`).join());
+const bgBefore = await bgCols();
+const colTops = await page.$$eval('.tab-body .spread-col > .block:first-child .fold-btn', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().top)));
+check('wide Background: the columns start level', colTops.length === 2 && colTops[0] === colTops[1], JSON.stringify(colTops));
+await page.click('.fold-btn:has-text("Identity")');
+await page.click('.fold-btn:has-text("Appearance")');
+const bgAfter = await bgCols();
+check('wide Background: two columns that stay put when folding', bgBefore === bgAfter && new Set(bgBefore.split(',').map((x) => x.split('@')[1])).size === 2, `${bgBefore} | ${bgAfter}`);
+await page.click('.fold-btn:has-text("Identity")');
+await page.click('.fold-btn:has-text("Appearance")');
 await page.click('.tab:has-text("Magick")');
 await page.click('.lock');
 await page.setViewportSize({ width: 390, height: 844 });
