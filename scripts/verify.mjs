@@ -124,7 +124,18 @@ check('a folded group stays folded', (await talents.locator('.fold-btn').getAttr
 await talents.locator('.fold-btn').click();
 check('and opens again', (await talents.locator('.fold-btn').getAttribute('aria-expanded')) === 'true');
 await page.click('.lock');
+// the Magick and Background tabs fold the same way
+await page.click('.tab:has-text("Magick")');
+const spheres = page.locator('.block:has(.fold-btn:has-text("Spheres"))');
+check('Spheres open at first', (await spheres.locator('.sphere-row').count()) === 9);
+await spheres.locator('.fold-btn').click();
+check('Spheres fold away', (await spheres.locator('.sphere-row').count()) === 0);
+await spheres.locator('.fold-btn').click();
 await page.click('.tab:has-text("Background")');
+const merits = page.locator('.block:has(.fold-btn:has-text("Merits"))');
+await merits.locator('.fold-btn').click();
+check('Merits fold away', (await merits.locator('button:has-text("Add merit")').count()) === 0 && (await page.locator('button:has-text("Add flaw")').count()) === 1);
+await merits.locator('.fold-btn').click();
 // Sect from M20's list: picking one with no Affiliation yet fills that in too
 await page.click('button[aria-label="Choose Sect"]');
 await page.fill('.picker-search', 'virtual');
@@ -161,7 +172,7 @@ check('Technocratic names', (await page.textContent('.trait-pick-name')).startsW
 await page.keyboard.press('Escape');
 // Focus: M20's paradigms, practices and instruments fill tidy lines, free text stays possible
 await page.click('.tab:has-text("Magick")');
-const focusBlock = '.block:has(.block-title:text-is("Focus"))';
+const focusBlock = '.block:has(.fold-btn:text-is("Focus"))';
 const pickIn = async (part, name) => {
   await page.click(`${focusBlock} button:has-text("${part}")`);
   await page.click(`.trait-pick:has(.trait-pick-name:text-is("${name}"))`);

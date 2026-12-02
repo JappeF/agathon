@@ -212,12 +212,12 @@ await page.goto(sheetUrl, { waitUntil: 'networkidle' });
 await page.waitForSelector('.sheet-name');
 await page.click('.tab:has-text("Magick")');
 await page.click('.lock');
-const favBlock = '.block:has(.block-title:text-is("Favorite spells"))';
+const favBlock = '.block:has(.fold-btn:text-is("Favorite spells"))';
 await page.click(`${favBlock} button:has-text("Add your own spell")`);
 await page.fill(`${favBlock} .line-edit .text-input >> nth=-1`, 'Ward of the Seven Seals');
 await page.click('.lock');
 await page.waitForTimeout(400);
-const favRows = await page.$$eval('.block:has(.block-title:text-is("Favorite spells")) .pin-name', (ns) => ns.map((n) => n.textContent.trim()));
+const favRows = await page.$$eval('.block:has(.fold-btn:text-is("Favorite spells")) .pin-name', (ns) => ns.map((n) => n.textContent.trim()));
 check('favorite spells: library and own in one list', favRows.join() === 'Hot-Shotting,Ward of the Seven Seals', favRows.join());
 
 // export back into the PDF and read it back
@@ -274,7 +274,7 @@ await page.click(`${favBlock} .fav-edit .btn-icon`);
 await page.click(`${favBlock} .line-edit .btn-icon`);
 await page.click('.lock');
 await page.waitForTimeout(400);
-check('favorites removed', (await page.locator('.block:has(.block-title:text-is("Favorite spells")) .pin-name').count()) === 0);
+check('favorites removed', (await page.locator('.block:has(.fold-btn:text-is("Favorite spells")) .pin-name').count()) === 0);
 await page.click('.menu summary');
 await page.setInputFiles('.menu input[type=file]', path);
 await page.waitForSelector('.change-list');

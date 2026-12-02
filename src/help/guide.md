@@ -18,7 +18,7 @@ Everything you make stays on this device. Nothing is sent to a server unless you
 - Tap a dot to set a rating; tap the top dot again to lower it by one.
 - Under a Sphere you can note a specialty and tick the affinity Sphere.
 - **Show Abilities at 0** (Traits tab) also lists the Abilities you have no dots in.
-- On the Traits tab, tap a group's title (Physical, Talents and so on) to fold it away and save scrolling; this device remembers which ones you folded.
+- Tap a group's title (Spheres, Physical, Talents, Merits and so on) to fold it away and save scrolling; this device remembers which ones you folded.
 - The **...** menu shares, copies or deletes the character, and exports or updates the PDF sheet.
 
 ## Health, Willpower and the wheel {#trackers}

@@ -224,8 +224,8 @@ check('is:fav keeps only favorites', (await num()) === 1 && (await page.inputVal
 await search('');
 await page.click('.nav-char .nav-item');
 await page.waitForSelector('.sheet-name:has-text("Saito Weinberg")');
-check('Favorite spells on the Magick tab', (await page.textContent('.block:has(.block-title:text-is("Favorite spells"))')).includes(favName));
-check('no Rotes block', (await page.locator('.block-title:text-is("Rotes")').count()) === 0);
+check('Favorite spells on the Magick tab', (await page.textContent('.block:has(.fold-btn:text-is("Favorite spells"))')).includes(favName));
+check('no Rotes block', (await page.locator('.fold-btn:text-is("Rotes")').count()) === 0);
 await page.click('button.pin-row');
 await page.waitForSelector('.detail');
 check('favorite opens the detail on the sheet', new URL(page.url()).hash.startsWith('#/characters/'));

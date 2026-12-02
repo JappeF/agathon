@@ -36,7 +36,7 @@ import { DieButton } from './DiceTray';
 const UNTRAINED_KEY = 'agathon:show-untrained';
 const FOLDED_KEY = 'agathon:folded-groups';
 
-/** The trait groups folded shut, remembered on this device for every character (all open at first). */
+/** The groups folded shut (on the Magick, Traits and Background tabs), remembered on this device for every character (all open at first). */
 function useFolded() {
   const [folded, setFolded] = useState<string[]>(() => {
     try {
@@ -56,6 +56,17 @@ function useFolded() {
     }
   };
   return { isOpen: (title: string) => !folded.includes(title), toggle };
+}
+
+/** A block whose title folds it away (its content isn't rendered while folded). */
+function FoldBlock({ title, fold, children }: { title: string; fold: ReturnType<typeof useFolded>; children: React.ReactNode }) {
+  const open = fold.isOpen(title);
+  return (
+    <div className="block">
+      <FoldTitle title={title} open={open} onToggle={() => fold.toggle(title)} />
+      {open && children}
+    </div>
+  );
 }
 
 /** A block title that folds its group away, to save scrolling on a phone. */
@@ -575,8 +586,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               </li>
             </ul>
           </div>
-          <div className="block">
-            <h3 className="block-title">Spheres</h3>
+          <FoldBlock title="Spheres" fold={fold}>
             <ul className="trait-list">
               {SPHERES.map((s) => (
                 <li key={s} className={`trait-row sphere-row sph-${s}${c.spheres[s] ? '' : ' zero'}`}>
@@ -629,15 +639,13 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 </li>
               ))}
             </ul>
-          </div>
+          </FoldBlock>
           </div>
           <div className="spread-col">
-          <div className="block">
-            <h3 className="block-title">Quintessence and Paradox</h3>
+          <FoldBlock title="Quintessence and Paradox" fold={fold}>
             <QPWheel c={c} patch={patch} />
-          </div>
-          <div className="block">
-            <h3 className="block-title">Focus</h3>
+          </FoldBlock>
+          <FoldBlock title="Focus" fold={fold}>
             <LineList
               items={c.focus}
               edit={edit}
@@ -674,11 +682,10 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 onClose={() => setFocusPick(null)}
               />
             )}
-          </div>
-          <div className="block">
+          </FoldBlock>
+          <FoldBlock title="Favorite spells" fold={fold}>
             {/* what M20 sheets call rotes: library favorites (starred) and the mage's own
                 spells that aren't in the library; both go into the PDF's rotes fields */}
-            <h3 className="block-title">Favorite spells</h3>
             {/* stars on spells no longer in the library don't count, nor do blank own lines */}
             {!(c.pinned ?? []).some((id) => !effects || byId.has(id)) && !c.rotes.some((r) => r.trim()) && !edit ? (
               <p className="empty-small">
@@ -733,9 +740,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 placeholder="A spell that isn't in the library"
               />
             )}
-          </div>
-          <div className="block">
-            <h3 className="block-title">Spell ideas</h3>
+          </FoldBlock>
+          <FoldBlock title="Spell ideas" fold={fold}>
             {spellIdeas?.length ? (
               <ul className="pin-list">
                 {[...spellIdeas]
@@ -753,9 +759,8 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 Work them out in <a href="#/spells">Spell ideas</a>, or start one from a spell in the library.
               </p>
             )}
-          </div>
-          <div className="block">
-            <h3 className="block-title">Wonders</h3>
+          </FoldBlock>
+          <FoldBlock title="Wonders" fold={fold}>
             {c.wonders.length === 0 && !edit && <p className="empty-small">No Wonders.</p>}
             {c.wonders.map((w, i) => (
               <div key={i} className="wonder">
@@ -793,7 +798,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 Add Wonder
               </button>
             )}
-          </div>
+          </FoldBlock>
           </div>
         </div>
       )}
@@ -903,8 +908,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               <Field key={k} label={label} value={c[k]} edit={edit} onChange={(v) => patch({ [k]: v })} />
             ))}
           </div>
-          <div className="block">
-            <h3 className="block-title">Backgrounds</h3>
+          <FoldBlock title="Backgrounds" fold={fold}>
             <RatedList
               items={c.backgrounds}
               edit={edit}
@@ -916,15 +920,13 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               picked={(n) => picks.includes(n)}
               onPick={pick}
             />
-          </div>
-          <div className="block">
-            <h3 className="block-title">Merits</h3>
+          </FoldBlock>
+          <FoldBlock title="Merits" fold={fold}>
             <RatedList items={c.merits} kind="cost" edit={edit} onChange={(merits) => patch({ merits })} addLabel="Add merit" empty="No Merits." picks={MERITS} technocrat={technocrat} />
-          </div>
-          <div className="block">
-            <h3 className="block-title">Flaws</h3>
+          </FoldBlock>
+          <FoldBlock title="Flaws" fold={fold}>
             <RatedList items={c.flaws} kind="cost" edit={edit} onChange={(flaws) => patch({ flaws })} addLabel="Add flaw" empty="No Flaws." picks={FLAWS} technocrat={technocrat} />
-          </div>
+          </FoldBlock>
           <div className="block field-grid">
             {(
               [
@@ -946,12 +948,10 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
             <LongText label="History" value={c.history} edit={edit} onChange={(history) => patch({ history })} />
             <LongText label="Goals and destiny" value={c.goals} edit={edit} onChange={(goals) => patch({ goals })} />
           </div>
-          <div className="block">
-            <h3 className="block-title">Gear</h3>
+          <FoldBlock title="Gear" fold={fold}>
             <LineList items={c.gear} edit={edit} onChange={(gear) => patch({ gear })} addLabel="Add gear" empty="No gear listed." />
-          </div>
-          <div className="block">
-            <h3 className="block-title">Weapons</h3>
+          </FoldBlock>
+          <FoldBlock title="Weapons" fold={fold}>
             {c.combat.length === 0 && !edit && <p className="empty-small">No weapons listed.</p>}
             {c.combat.map((w, i) =>
               edit ? (
@@ -988,7 +988,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 Add weapon
               </button>
             )}
-          </div>
+          </FoldBlock>
         </div>
       )}
 
