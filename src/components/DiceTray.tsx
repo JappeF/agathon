@@ -103,12 +103,29 @@ function Stepper({ label, value, shown, min, max, onChange }: { label: string; v
   );
 }
 
+/**
+ * Minimized: the tray as one bar, so the sheet under it can be scrolled and tapped. Each new
+ * pool mounts the tray afresh, so the flag lives here: it stays small while traits are tapped,
+ * and the next tray after closing opens full. Per visit, nothing stored.
+ */
+let minimized = false;
+
 /** The tray as the app shows it: whatever was last put in it, for as long as it's open. */
 export function DiceTray() {
   const spec = useTray();
+  useEffect(() => {
+    if (!spec) minimized = false;
+  }, [spec]);
   if (!spec) return null;
   return <Tray key={spec.key} spec={spec} />;
 }
+
+const CHEVRON = (d: string) => (
+  <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={d} />
+  </svg>
+);
+const CROSS = CHEVRON('M4 4l8 8M12 4l-8 8');
 
 const signedNum = (n: number) => (n > 0 ? `+${n}` : `${n}`);
 
@@ -132,6 +149,10 @@ function Tray({ spec }: { spec: RollSpec }) {
   const [quint, setQuint] = useState(0);
   const [earlier, setEarlier] = useState(false);
   const [fresh, setFresh] = useState(0);
+  // the last roll made in this tray: the bar shows only that, never a roll of another pool
+  const [own, setOwn] = useState(0);
+  const [mini, setMiniState] = useState(minimized);
+  const setMini = (m: boolean) => setMiniState((minimized = m));
   const rolls = useRolls();
 
   useEffect(() => {
@@ -154,6 +175,11 @@ function Tray({ spec }: { spec: RollSpec }) {
     document.documentElement.classList.add('tray-open');
     return () => document.documentElement.classList.remove('tray-open');
   }, []);
+  // minimized, the page needs only a little room
+  useEffect(() => {
+    document.documentElement.classList.toggle('tray-mini', mini);
+    return () => document.documentElement.classList.remove('tray-mini');
+  }, [mini]);
 
   const penalty = c ? woundPenalty(c) : 0;
   // unknown until the character has loaded: no "none left" flashing by
@@ -164,14 +190,43 @@ function Tray({ spec }: { spec: RollSpec }) {
   const q = Math.min(quint, qMax);
   const cast = magick ? castDifficulty(highest, mode, adjust, q) : null;
   const [last, ...older] = rolls;
-  const roll = () =>
-    setFresh(
-      rollPool(
-        spec,
-        { difficulty, extra, specialty, willpower, wounds, ...(magick ? { mode, highest, modifier: adjust, quintessence: q } : {}) },
-        penalty,
-      ).id,
+  const roll = () => {
+    const r = rollPool(
+      spec,
+      { difficulty, extra, specialty, willpower, wounds, ...(magick ? { mode, highest, modifier: adjust, quintessence: q } : {}) },
+      penalty,
     );
+    setFresh(r.id);
+    setOwn(r.id);
+  };
+  const canRoll = !out && size > 0;
+  const close = (
+    <button type="button" className="tray-icon tray-close" aria-label="Put the dice away" title="Put the dice away" onClick={closeTray}>
+      {CROSS}
+    </button>
+  );
+
+  if (mini) {
+    const mine = rolls.find((r) => r.id === own);
+    return (
+      <aside className="dice-tray mini" aria-label="Dice">
+        <button type="button" className="tray-title tray-title-btn" title="Show the dice" onClick={() => setMini(false)}>
+          <D10Icon size={18} />
+          <span>{spec.label}</span>
+        </button>
+        <span className="tray-mini-out" aria-live="polite">
+          {mine && <b className={`tray-mini-result ${mine.tone}${fresh === mine.id ? ' fresh' : ''}`}>{mine.result}</b>}
+        </span>
+        <button type="button" className="btn btn-gold tray-roll-mini" disabled={!canRoll} onClick={roll}>
+          {canRoll ? `Roll ${size}` : 'No dice'}
+        </button>
+        <button type="button" className="tray-icon tray-min" aria-label="Show the dice" title="Show the dice" aria-expanded={false} onClick={() => setMini(false)}>
+          {CHEVRON('M4 10l4-4 4 4')}
+        </button>
+        {close}
+      </aside>
+    );
+  }
 
   return (
     <aside className="dice-tray" aria-label="Dice">
@@ -180,11 +235,12 @@ function Tray({ spec }: { spec: RollSpec }) {
           <D10Icon size={18} />
           <span>{spec.label}</span>
         </span>
-        <button type="button" className="tray-close" aria-label="Put the dice away" title="Put the dice away" onClick={closeTray}>
-          <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
-            <path d="M4 4l8 8M12 4l-8 8" />
-          </svg>
-        </button>
+        <span className="tray-head-btns">
+          <button type="button" className="tray-icon tray-min" aria-label="Minimize the dice" title="Minimize the dice" aria-expanded={true} onClick={() => setMini(true)}>
+            {CHEVRON('M4 6l4 4 4-4')}
+          </button>
+          {close}
+        </span>
       </div>
       <p className="tray-pool">
         {c && c.name !== spec.label && <span className="tray-who">{c.name}: </span>}
@@ -257,7 +313,7 @@ function Tray({ spec }: { spec: RollSpec }) {
           </label>
         )}
       </div>
-      <button type="button" className="btn btn-gold tray-roll" disabled={out || size === 0} onClick={roll}>
+      <button type="button" className="btn btn-gold tray-roll" disabled={!canRoll} onClick={roll}>
         {out ? 'Incapacitated: no actions' : size > 0 ? `Roll ${plural(size, 'die', 'dice')}` : 'No dice left'}
       </button>
 

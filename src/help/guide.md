@@ -36,6 +36,7 @@ Everything you make stays on this device. Nothing is sent to a server unless you
 - For magick it works the difficulty out: the highest Sphere +3 (coincidental), +4 (vulgar) or +5 (vulgar with witnesses), at least 3. The difficulty can always be set, up or down, as the Storyteller says. Quintessence lowers it one per point, at most 3 (more only to cancel a raise; M20 pp. 501, 537). Past 10 the roll stays at 10 and asks one more success per step.
 - What a roll makes, as in M20: each die at or above the difficulty is a success, each 1 takes one away, and no success with a 1 is a **botch**. A specialty (four dots or more) makes every 10 count twice; Willpower adds a sure success and keeps the roll from botching.
 - After a casting the tray says the **Paradox** it brings: one for vulgar magick, and on a botch one per dot of the highest Sphere (coincidental), one more than that (vulgar), or two plus twice that (with witnesses).
+- The arrow at the top of the tray shrinks it to one bar, so you can scroll and tap traits under it; the bar shows your last result and can roll too. It stays small while you pick new traits, and opens full again after you put the dice away.
 - **Nothing is spent for you**: Willpower, Quintessence and Paradox stay yours to mark on the sheet; the tray reminds you. The last rolls stay in the tray until you clear them or close the app.
 
 ## Your Mr. Gone PDF sheet {#pdf}

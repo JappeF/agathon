@@ -2113,10 +2113,29 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 .tray-title { display: inline-flex; align-items: center; gap: 0.4rem; min-width: 0; font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; color: var(--gold-hot); }
 .tray-title > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tray-title .d10 { flex: none; color: var(--gold); }
-.tray-close { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; color: var(--ink-faint); cursor: pointer; }
-.tray-close::after { content: ''; position: absolute; inset: -7px; }
-.tray-close:hover { color: var(--ink); background: #ffffff0d; }
-.tray-close:focus-visible { outline: 2px solid var(--gold); }
+/* round icon buttons in the tray: minimize (.tray-min) and put away (.tray-close) */
+.tray-icon { all: unset; box-sizing: border-box; position: relative; display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; color: var(--ink-faint); cursor: pointer; }
+.tray-icon::after { content: ''; position: absolute; inset: -7px -3px; }
+.tray-icon:hover { color: var(--ink); background: #ffffff0d; }
+.tray-icon:focus-visible { outline: 2px solid var(--gold); }
+.tray-head-btns { display: flex; gap: 0.3rem; flex: none; }
+
+/* minimized: the tray as one bar in the same place (label, the last result made here, Roll, show, put away) */
+.dice-tray.mini { display: flex; align-items: center; gap: 0.45rem; padding-block: 0.4rem; overflow: hidden; }
+/* only the button bits reset: all: unset would drop .tray-title's flex layout */
+.tray-title-btn { flex: 1; min-width: 0; margin: 0; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font-size: 1rem; }
+.tray-title-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: 4px; }
+/* the label in the UI face, up to two lines: Cinzel's capitals left "Intel..." on a phone */
+.tray-title-btn > span { font-family: var(--font-body); font-size: 0.8rem; font-weight: 700; line-height: 1.2; white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+.tray-mini-out { flex: none; }
+.tray-mini-result { flex: none; font-weight: 800; font-size: 0.9rem; white-space: nowrap; color: var(--gold-hot); }
+@media (max-width: 359px) {
+  .dice-tray.mini .tray-title-btn .d10 { display: none; }
+}
+.tray-mini-result.bad { color: var(--ink-dim); }
+.tray-mini-result.botch { color: #ff8fb1; }
+.tray-roll-mini { flex: none; min-height: 44px; padding: 0 0.85rem; font-size: 0.85rem; }
+.tray-roll-mini:disabled { cursor: default; filter: grayscale(0.7); opacity: 0.6; }
 .tray-pool { margin: 0.1rem 0 0; font-size: 0.85rem; color: var(--ink-dim); }
 .tray-pool b { color: var(--ink); }
 .tray-who { color: var(--ink-faint); }
@@ -2223,6 +2242,7 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 @media (prefers-reduced-motion: no-preference) {
   .tray-roll-view.fresh .die { animation: die-in 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
   .tray-roll-view.fresh .roll-result { animation: result-in 0.4s ease-out 0.15s both; transform-origin: left center; }
+  .tray-mini-result.fresh { animation: result-in 0.4s ease-out both; }
 }
 @keyframes die-in { from { transform: translateY(-10px) rotate(-90deg) scale(0.6); opacity: 0; } }
 @keyframes result-in { from { transform: scale(1.2); opacity: 0; } }
@@ -2231,4 +2251,9 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
 html.tray-open .app-main { padding-bottom: calc(55dvh + var(--nav-h) + 1.5rem + env(safe-area-inset-bottom)); }
 @media (min-width: 900px) {
   html.tray-open .app-main { padding-bottom: 30rem; }
+}
+/* minimized it needs only a bar's worth */
+html.tray-open.tray-mini .app-main { padding-bottom: calc(var(--nav-h) + 6rem + env(safe-area-inset-bottom)); }
+@media (min-width: 900px) {
+  html.tray-open.tray-mini .app-main { padding-bottom: 6rem; }
 }

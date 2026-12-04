@@ -162,6 +162,42 @@ await page.screenshot({ path: 'shots/dice-traits.png' });
   check('phone: no sideways scroll', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 }
 
+// minimized: one bar in the same place, the sheet free under it
+await page.click('.dice-tray .tray-min');
+{
+  const box = await tray().boundingBox();
+  const nav = await page.locator('.app-nav').boundingBox();
+  check('minimized: one bar above the nav', (await tray().getAttribute('class')).includes('mini') && box.height < 70 && box.y + box.height <= nav.y + 1, JSON.stringify(box));
+  check('minimized: it shows the last roll made here', (await trayText('.tray-mini-result')) === '1 success', await trayText('.tray-mini-result'));
+  const pad = await page.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.app-main')).paddingBottom));
+  check('minimized: the page keeps only a little room', pad < 200, `${pad}px`);
+}
+await pickTrait('Occult');
+check('a new pool keeps it minimized', (await tray().getAttribute('class')).includes('mini') && (await trayText('.tray-title')) === 'Intelligence + Occult', await trayText('.tray-title'));
+check('no roll of another pool in the bar', (await page.$('.dice-tray .tray-mini-result')) === null);
+await load([8, 8, 8, 2, 2, 2]);
+await page.click('.dice-tray .tray-roll-mini');
+await page.waitForTimeout(100);
+check('it rolls from the bar', (await trayText('.tray-mini-result')) === '3 successes', await trayText('.tray-mini-result'));
+await page.screenshot({ path: 'shots/dice-mini.png' });
+await page.setViewportSize({ width: 320, height: 700 });
+check(
+  '320px: the bar fits, its buttons whole and on one line',
+  await page.$eval('.dice-tray.mini', (t) => {
+    const box = t.getBoundingClientRect();
+    const kids = [...t.querySelectorAll('button, .tray-mini-result')].map((k) => k.getBoundingClientRect());
+    return box.right <= innerWidth && kids.every((k) => k.left >= box.left && k.right <= box.right + 0.5 && Math.abs(k.top + k.height / 2 - (box.top + box.height / 2)) < 3);
+  }),
+);
+await page.screenshot({ path: 'shots/dice-mini-320.png' });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.click('.dice-tray .tray-min');
+check('shown again, with that roll', !(await tray().getAttribute('class')).includes('mini') && (await trayText('.roll-result')) === '3 successes', await trayText('.roll-result'));
+await page.click('.dice-tray .tray-min');
+await page.click('.dice-tray .tray-close');
+await pickTrait('Intelligence');
+check('after putting it away the next tray opens full', (await tray().isVisible()) && !(await tray().getAttribute('class')).includes('mini'));
+
 // a secondary Ability rolls as one
 await pickTrait('Energy Weapons');
 check('a secondary Ability picks like an Ability', (await trayText('.tray-title')) === 'Intelligence + Energy Weapons', await trayText('.tray-title'));
