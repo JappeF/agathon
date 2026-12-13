@@ -421,6 +421,10 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-ra
   font-size: 0.9rem;
 }
 .back:hover { color: var(--gold-hot); }
+/* back as a dark pill, like the buttons beside it (the spell idea's head) */
+.btn.back { gap: 0.25rem; padding-left: 0.6rem; color: var(--ink); }
+.btn.back:hover { border-color: var(--gold); color: var(--gold-hot); }
+.btn.back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .sheet-actions { display: flex; gap: 0.4rem; align-items: center; }
 .lock.on { border-color: var(--gold); color: var(--gold-hot); background: #d9b45a1a; }
 .menu { position: relative; }

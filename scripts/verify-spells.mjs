@@ -296,6 +296,15 @@ check('goal persists', (await page.inputValue('.dossier label:has-text("What sho
 check('versions persist', (await page.locator('.old-version').count()) === 4);
 check('log persists', (await page.locator('.log-entry').count()) === 1);
 
+// back is a pill like the buttons beside it: same height, same line
+const head = await page.$eval('.dossier .sheet-head', (h) => {
+  const b = h.querySelector('.back').getBoundingClientRect();
+  const d = h.querySelector('.btn.danger').getBoundingClientRect();
+  return { pill: h.querySelector('.back').classList.contains('btn'), h: [b.height, d.height], mid: Math.abs(b.top + b.height / 2 - (d.top + d.height / 2)) };
+});
+check('back to the list is a pill beside Delete idea', head.pill && head.h[0] === head.h[1] && head.mid < 1, JSON.stringify(head));
+await page.locator('.dossier .sheet-head').screenshot({ path: 'shots/dossier-head.png' });
+
 // the list and the sheet
 await page.click('.back:has-text("Spell ideas")');
 await page.waitForSelector('.spell-card');

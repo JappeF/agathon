@@ -157,8 +157,8 @@ function SpellDossier({ id }: { id: string }) {
   return (
     <section className="view dossier">
       <div className="sheet-head">
-        <a className="back" href="#/spells">
-          <Icon name="back" /> Spell ideas
+        <a className="btn back" href="#/spells">
+          <Icon name="back" size={16} /> Spell ideas
         </a>
         <span className="dossier-actions">
           {/* the idea travels in the link; other apps show its title and goal (functions/i) */}
