@@ -49,6 +49,19 @@ const PATHS: Record<Sphere, JSX.Element> = {
   Time: <path d="M6 3h12M6 21h12M7 3c0 6 10 12 10 18M17 3c0 6-10 12-10 18" />,
 };
 
+/**
+ * Optical centring: each glyph sits halfway between the middle of its outline and the
+ * middle of its ink (measured), so a top-heavy gem or a star doesn't look as if it drifts.
+ */
+const NUDGE: Partial<Record<Sphere, string>> = {
+  Forces: '0.25 0',
+  Life: '0 -0.2',
+  Matter: '0 0.5',
+  Mind: '0.1 -0.1',
+  Prime: '0 -0.2',
+  Spirit: '0 -0.25',
+};
+
 export function SphereGlyph({ sphere, size = 20 }: { sphere: Sphere; size?: number }) {
   return (
     <svg
@@ -63,7 +76,7 @@ export function SphereGlyph({ sphere, size = 20 }: { sphere: Sphere; size?: numb
       strokeLinejoin="round"
       aria-hidden="true"
     >
-      {PATHS[sphere]}
+      {NUDGE[sphere] ? <g transform={`translate(${NUDGE[sphere]})`}>{PATHS[sphere]}</g> : PATHS[sphere]}
     </svg>
   );
 }

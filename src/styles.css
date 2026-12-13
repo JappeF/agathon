@@ -941,8 +941,9 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
   stroke-linecap: round;
 }
 .sphere-ring .lit { stroke: var(--sp, var(--gold)); }
-/* the glyph fills a good half of the disc, and shrinks with it on a narrow phone */
-.sphere-disc .sphere-glyph { width: 56%; height: 56%; }
+/* the glyph fills a good half of the disc, and shrinks with it on a narrow phone; whole pixels
+   (26 in a 48px disc leaves 11 each side), at 25.8px the lines fell between pixels and looked off */
+.sphere-disc .sphere-glyph { width: 26px; height: 26px; max-width: 60%; max-height: 60%; }
 .sphere-btn-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.01em; }
 @media (max-width: 359.98px) {
   .sphere-btn-name { font-size: 0.7rem; }

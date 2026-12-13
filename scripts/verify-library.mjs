@@ -45,6 +45,15 @@ const more = await page.$eval('.load-more', (b) => {
 });
 check('Show more: 30px pill, centred', more.h === 30 && more.off <= 1, JSON.stringify(more));
 check('Sphere names 12px or more', (await page.$$eval('.sphere-btn-name', (ns) => ns.every((n) => parseFloat(getComputedStyle(n).fontSize) >= 12))));
+// a glyph in its disc: whole pixels, the same room on every side (at 25.8px it looked off)
+const glyphFit = await page.$$eval('.sphere-btn', (bs) =>
+  [...new Set(bs.filter((b) => b.offsetParent).map((b) => {
+    const d = b.querySelector('.sphere-disc').getBoundingClientRect();
+    const g = b.querySelector('.sphere-glyph').getBoundingClientRect();
+    return `${g.width}@${g.left - d.left},${g.top - d.top},${d.right - g.right},${d.bottom - g.bottom}`;
+  }))].join(' '),
+);
+check('Sphere glyphs: 26px, centred on whole pixels', glyphFit === '26@11,11,11,11', glyphFit);
 await page.screenshot({ path: 'shots/30-library.png' });
 
 await search('portal');
