@@ -7,8 +7,8 @@ import type { Sphere } from '../types';
 const PATHS: Record<Sphere, JSX.Element> = {
   Correspondence: (
     <>
-      <circle cx="9" cy="12" r="5.5" />
-      <circle cx="15" cy="12" r="5.5" />
+      <circle cx="8.6" cy="12" r="6.3" />
+      <circle cx="15.4" cy="12" r="6.3" />
     </>
   ),
   // a die: chance and fate
@@ -23,8 +23,8 @@ const PATHS: Record<Sphere, JSX.Element> = {
   Forces: <path d="M13.5 2.5 5.5 13h6l-1.5 8.5 8-11h-6z" />,
   Life: (
     <>
-      <path d="M5 19C5 10 11 4.5 19.5 5 20 13.5 14.5 19 5 19z" />
-      <path d="M5 19l9-9" />
+      <path d="M3.77 20.19C3.77 9.66 10.79 3.23 20.73 3.81 21.32 13.75 14.88 20.19 3.77 20.19z" />
+      <path d="M3.77 20.19l10.53-10.53" />
     </>
   ),
   // a cut gem: matter shaped and transmuted
