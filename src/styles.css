@@ -1681,31 +1681,12 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .spells-sub { color: var(--ink-dim); margin: -0.3rem 0 0.9rem; }
 .spells .add-row { margin-bottom: 0.2rem; }
 .spells .fine-print { margin-bottom: 1.2rem; }
-.spell-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
-.spell-list > li { display: flex; }
-/* a column with the Spheres and the foot at the bottom, so they line up from card to card */
-.spell-card {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-  padding: 0.8rem 1rem;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--gold-deep);
-  border-radius: var(--r);
-  color: var(--ink);
-  text-decoration: none;
-  transition: border-color 0.2s;
-}
-.spell-card:hover { border-color: var(--gold-deep); }
-.spell-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.spell-title { font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; color: var(--gold-hot); line-height: 1.3; }
-.spell-goal { color: var(--ink-dim); font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.spell-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: auto; padding-top: 0.15rem; min-height: calc(26px + 0.15rem); font-size: 0.8rem; color: var(--ink-faint); }
-/* versions and castings: one line, kept even when empty */
-.spell-foot { display: flex; flex-wrap: wrap; gap: 0 0.8rem; min-height: 1.4em; font-size: 0.8rem; line-height: 1.4; color: var(--ink-faint); }
+.spell-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.spell-list > li { display: flex; min-width: 0; }
+/* the library's card (.effect-card), as a link; the foot line stays even when empty */
+.spell-card { flex: 1; min-width: 0; color: var(--ink); text-decoration: none; }
+.spell-card .spell-meta { min-height: calc(26px); }
+.spell-card .spell-foot { min-height: 1.4em; line-height: 1.4; }
 .outcome { font-weight: 800; }
 .outcome-worked { color: #9fd9b8; }
 .outcome-partly { color: var(--gold); }
@@ -1714,7 +1695,7 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 @media (min-width: 900px) {
   .app-main:has(.spells), .app-main:has(.dossier) { --main-max: 1280px; }
   /* every card as tall as the tallest */
-  .spell-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); grid-auto-rows: 1fr; }
+  .spell-list { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); grid-auto-rows: 1fr; gap: 0.8rem; }
 }
 
 .dossier-title {

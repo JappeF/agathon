@@ -92,17 +92,21 @@ function SpellList() {
         {list.map((s) => {
           const v = s.versions[s.versions.length - 1];
           const combo = versionCombo(v);
+          const top = (Object.entries(combo.spheres) as [Sphere, number][]).sort((a, b) => b[1] - a[1])[0]?.[0];
           const last = s.log[s.log.length - 1];
           return (
             <li key={s.id}>
-              <a className="spell-card" href={`#/spells/${encodeURIComponent(s.id)}`}>
-                <span className="spell-title">{s.title || 'Untitled idea'}</span>
-                {s.goal && <span className="spell-goal">{s.goal}</span>}
-                <span className="spell-meta">
-                  {Object.keys(combo.spheres).length ? <ComboChips combo={combo} dots={active.spheres} /> : <span>No Spheres yet</span>}
+              {/* the library's card: the highest Sphere as its glowing edge, then name, Spheres, goal, foot */}
+              <a className={`effect-card spell-card${top ? ` sph-${top}` : ''}`} href={`#/spells/${encodeURIComponent(s.id)}`}>
+                <span className="effect-head">
+                  <span className="effect-name">{s.title || 'Untitled idea'}</span>
                 </span>
+                <span className="effect-combos spell-meta">
+                  {Object.keys(combo.spheres).length ? <ComboChips combo={combo} dots={active.spheres} /> : <span className="more-ways">No Spheres yet</span>}
+                </span>
+                {s.goal && <span className="effect-summary">{s.goal}</span>}
                 {/* always there, empty or not, so every card is built the same */}
-                <span className="spell-foot">
+                <span className="effect-meta spell-foot">
                   {s.versions.length > 1 && <span>{s.versions.length} versions</span>}
                   {last && (
                     <span className={`outcome outcome-${last.outcome}`}>
