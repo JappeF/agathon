@@ -113,7 +113,12 @@ await page.click('button:has-text("Try another way")');
 check('new version is the plan', (await text('.dossier-main .version-head')).startsWith('Version 2'));
 check('earlier version kept', (await page.locator('.old-version').count()) === 1);
 await page.click('.version-spheres .sphere-btn[title="Correspondence"]');
+const pillsFolded = await page.locator('.old-version summary .sphere-chip').first().isVisible();
 await page.click('.old-version summary');
+check(
+  'an older version: Sphere pills while folded, only its Sphere buttons once open',
+  pillsFolded && !(await page.locator('.old-version summary .sphere-chip').first().isVisible()) && (await page.locator('.old-version .sphere-btn').first().isVisible()),
+);
 await page.click('.old-version button:has-text("Make this the plan")');
 check('switching back keeps the names', (await text('.dossier-main .version-head')).startsWith('Version 1'));
 

@@ -1736,6 +1736,8 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .old-version summary { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; min-height: 48px; cursor: pointer; }
 .old-version summary:focus-visible { outline: 2px solid var(--gold); }
 .old-version-name { font-weight: 700; color: var(--ink-dim); }
+/* the Sphere pills say what a folded version uses; open, its Sphere buttons already show it */
+.old-version[open] > summary .combo { display: none; }
 .old-version .version-head { display: none; }
 .linked-effect { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.2rem; }
 .dossier-side .pin-list { margin-bottom: 0.6rem; }
