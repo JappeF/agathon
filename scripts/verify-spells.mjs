@@ -316,6 +316,18 @@ check('start by name', (await page.inputValue('.dossier-title')) === 'Kill every
 await page.click('.nav-char .nav-item');
 await page.waitForSelector('.sheet-name');
 check('ideas on the Magick tab', (await page.locator('.pin-row[href^="#/spells/"]').count()) === 2);
+// wide, the cards are all as tall, Spheres and foot on one line, whether there are versions or not
+await page.setViewportSize({ width: 1300, height: 900 });
+await page.evaluate(() => (location.hash = '#/spells'));
+await page.waitForSelector('.spell-card');
+const cards = await page.$$eval('.spell-card', (cs) =>
+  cs.map((c) => ({ h: Math.round(c.getBoundingClientRect().height), meta: Math.round(c.querySelector('.spell-meta').getBoundingClientRect().top), foot: Math.round(c.querySelector('.spell-foot').getBoundingClientRect().height) })),
+);
+check('spell cards: one height, Spheres in line, the foot kept', cards.length === 2 && cards[0].h === cards[1].h && cards[0].meta === cards[1].meta && cards.every((c) => c.foot > 10), JSON.stringify(cards));
+await page.locator('.spell-list').screenshot({ path: 'shots/spell-cards.png' });
+await page.setViewportSize({ width: 390, height: 844 });
+await page.click('.nav-char .nav-item');
+await page.waitForSelector('.sheet-name');
 
 // delete one idea, then the character takes the other with it
 await page.click('.pin-row:has-text("Kill every streetlight")');

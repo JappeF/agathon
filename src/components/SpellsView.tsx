@@ -100,6 +100,9 @@ function SpellList() {
                 {s.goal && <span className="spell-goal">{s.goal}</span>}
                 <span className="spell-meta">
                   {Object.keys(combo.spheres).length ? <ComboChips combo={combo} dots={active.spheres} /> : <span>No Spheres yet</span>}
+                </span>
+                {/* always there, empty or not, so every card is built the same */}
+                <span className="spell-foot">
                   {s.versions.length > 1 && <span>{s.versions.length} versions</span>}
                   {last && (
                     <span className={`outcome outcome-${last.outcome}`}>

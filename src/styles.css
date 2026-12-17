@@ -1682,8 +1682,13 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .spells .add-row { margin-bottom: 0.2rem; }
 .spells .fine-print { margin-bottom: 1.2rem; }
 .spell-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+.spell-list > li { display: flex; }
+/* a column with the Spheres and the foot at the bottom, so they line up from card to card */
 .spell-card {
-  display: grid;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
   gap: 0.3rem;
   padding: 0.8rem 1rem;
   background: var(--card);
@@ -1698,7 +1703,9 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .spell-card:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .spell-title { font-family: var(--font-head); font-weight: 600; font-size: 1.1rem; color: var(--gold-hot); line-height: 1.3; }
 .spell-goal { color: var(--ink-dim); font-size: 0.9rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.spell-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; font-size: 0.8rem; color: var(--ink-faint); }
+.spell-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: auto; padding-top: 0.15rem; min-height: calc(26px + 0.15rem); font-size: 0.8rem; color: var(--ink-faint); }
+/* versions and castings: one line, kept even when empty */
+.spell-foot { display: flex; flex-wrap: wrap; gap: 0 0.8rem; min-height: 1.4em; font-size: 0.8rem; line-height: 1.4; color: var(--ink-faint); }
 .outcome { font-weight: 800; }
 .outcome-worked { color: #9fd9b8; }
 .outcome-partly { color: var(--gold); }
@@ -1706,7 +1713,8 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .outcome-botched { color: #ff8fb1; }
 @media (min-width: 900px) {
   .app-main:has(.spells), .app-main:has(.dossier) { --main-max: 1280px; }
-  .spell-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); }
+  /* every card as tall as the tallest */
+  .spell-list { grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); grid-auto-rows: 1fr; }
 }
 
 .dossier-title {
