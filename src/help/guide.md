@@ -32,7 +32,7 @@ Everything you make stays on this device. Nothing is sent to a server unless you
 ## Rolling dice {#dice}
 
 - On the sheet, tap an **Attribute** and an **Ability** (or another trait, a secondary Ability or a Background) and the dice tray opens with that pool. Tap a second Attribute and it takes the place of the first; tap a picked one again to take it out.
-- The small **d10** beside Arete, Willpower and each favorite spell rolls those. On a spell in the library or in a spell idea, tap **Coincidental**, **Vulgar** or **With witnesses** to roll your Arete for it.
+- The small **d10** beside Arete, Willpower, each favorite spell and each spell idea on the sheet rolls those. On a spell in the library or in a spell idea, tap **Coincidental**, **Vulgar** or **With witnesses** to roll your Arete for it.
 - The tray says how many dice at what difficulty before you roll, so it helps with real dice too. Set the difficulty (the Storyteller's call), extra dice, a specialty, Willpower and wounds.
 - For magick it works the difficulty out: the highest Sphere +3 (coincidental), +4 (vulgar) or +5 (vulgar with witnesses), at least 3. The difficulty can always be set, up or down, as the Storyteller says. Quintessence lowers it one per point, at most 3 (more only to cancel a raise; M20 pp. 501, 537). Past 10 the roll stays at 10 and asks one more success per step.
 - What a roll makes, as in M20: each die at or above the difficulty is a success, each 1 takes one away, and no success with a 1 is a **botch**. A specialty (four dots or more) makes every 10 count twice; Willpower adds a sure success and keeps the roll from botching.

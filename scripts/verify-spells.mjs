@@ -328,6 +328,12 @@ await page.waitForSelector('.dossier');
 check('start by name', (await page.inputValue('.dossier-title')) === 'Kill every streetlight');
 await page.click('.nav-char .nav-item');
 await page.waitForSelector('.sheet-name');
+const ideaRows = await page.$$eval('.fav-edit:has(a.pin-row)', (ls) => ls.map((l) => `${l.querySelector('.pin-name').textContent}|${l.querySelectorAll('.sphere-chip').length}|${!!l.querySelector('.die-btn')}`));
+check('ideas on the sheet: Sphere pills and a die, none without Spheres', ideaRows.includes('Gas leak fireball|2|true') && ideaRows.includes('Kill every streetlight|0|false'), ideaRows.join(' '));
+await page.click('.fav-edit:has-text("Gas leak fireball") .die-btn');
+check('the die puts the idea in the tray', /Gas leak fireball/.test(await text('.dice-tray .tray-title')) && (await text('.dice-tray .tray-mode.on')).trim() === 'Coincidental');
+await page.click('.dice-tray .tray-close');
+await page.locator('.block:has(.fold-btn:text-is("Spell ideas"))').screenshot({ path: 'shots/sheet-ideas.png' });
 check('ideas on the Magick tab', (await page.locator('.pin-row[href^="#/spells/"]').count()) === 2);
 // wide, the cards are all as tall, Spheres and foot on one line, whether there are versions or not
 await page.setViewportSize({ width: 1300, height: 900 });

@@ -765,12 +765,18 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                 {[...spellIdeas]
                   .sort((a, b) => b.updatedAt - a.updatedAt)
                   .map((sp) => {
-                    const top = topSphere(versionCombo(sp.versions[sp.versions.length - 1]));
+                    // the plan as it stands now; without Spheres there is no difficulty, so no die
+                    const plan = sp.versions[sp.versions.length - 1];
+                    const combo = versionCombo(plan);
+                    const top = topSphere(combo);
+                    const title = sp.title.trim() || 'Untitled idea';
                     return (
-                      <li key={sp.id}>
+                      <li key={sp.id} className="fav-edit">
                         <a className={`pin-row${top ? ` sph-${top}` : ''}`} href={`#/spells/${encodeURIComponent(sp.id)}`}>
-                          <span className="pin-name">{sp.title || 'Untitled idea'}</span>
+                          <span className="pin-name">{title}</span>
+                          {top ? <ComboChips combo={combo} dots={c.spheres} /> : <span className="own-note">No Spheres yet</span>}
                         </a>
+                        {!edit && top && <DieButton label={`Cast ${title}`} onClick={() => openTray(castSpec(c, title, combo, 'coincidental', `${sp.id}:${plan.id}`))} />}
                       </li>
                     );
                   })}
