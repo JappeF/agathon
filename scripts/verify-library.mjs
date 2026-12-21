@@ -129,6 +129,7 @@ check('detail route', /^#\/library\/[a-z0-9-]+$/.test(new URL(page.url()).hash),
 await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
 const top = await page.$$eval('.detail-top :is(.back, .share-btn, .detail-fav)', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)));
 check('detail head: back, share and star all 30px', top.length >= 2 && top.every((h) => h === 30), top.join());
+check('in the library, back says Library', (await page.textContent('.detail .back')).trim() === 'Library');
 await page.click('.detail .share-btn');
 await page.waitForTimeout(300);
 const spellLink = await page.evaluate(() => navigator.clipboard.readText());
@@ -240,8 +241,10 @@ check('no Rotes block', (await page.locator('.fold-btn:text-is("Rotes")').count(
 await page.click('button.pin-row');
 await page.waitForSelector('.detail');
 check('favorite opens the detail on the sheet', new URL(page.url()).hash.startsWith('#/characters/'));
+check('from the sheet, back says Back', (await page.textContent('.detail .back')).trim() === 'Back');
 await page.click('.detail .detail-fav');
-await page.keyboard.press('Escape');
+await page.click('.detail .back');
+check('back leads to the sheet', (await page.locator('.detail').count()) === 0 && (await page.locator('.sheet-name').count()) === 1);
 check('removed from favorites on the sheet', (await page.locator('button.pin-row').count()) === 0);
 
 // clean up Saito

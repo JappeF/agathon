@@ -70,6 +70,7 @@ export function EffectDetail({
   onPin,
   onStartSpell,
   onClose,
+  backLabel = 'Back',
   onTag,
 }: {
   effect: Effect;
@@ -83,6 +84,8 @@ export function EffectDetail({
   /** start a spell idea from this effect, with the way to cast it that is selected */
   onStartSpell?: (combo: number) => void;
   onClose: () => void;
+  /** where closing leads, when that isn't plainly the page underneath */
+  backLabel?: string;
   onTag: (tag: string) => void;
 }) {
   const hl = (text: string) => <Highlighted text={text} terms={terms} />;
@@ -102,7 +105,7 @@ export function EffectDetail({
       <article className="detail" role="dialog" aria-modal="true" aria-label={effect.name} tabIndex={-1} ref={box} onClick={(e) => e.stopPropagation()}>
         <div className="detail-top">
           <button type="button" className="btn back" onClick={onClose}>
-            <Icon name="back" size={16} /> Library
+            <Icon name="back" size={16} /> {backLabel}
           </button>
           <span className="detail-top-end">
             <ShareButton url={() => librarySpellUrl(effect.id)} title={effect.name} label="Share a link to this spell" />

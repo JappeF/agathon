@@ -64,6 +64,13 @@ check('Delete idea in the Paradox pink, share a 30px round button', await page.e
 }));
 check('castable for the character', (await text('.version .castable')).includes('has the dots'));
 
+// a linked spell opens over the idea, and back leads there
+await page.click('.dossier-side .pin-row');
+await page.waitForSelector('.detail');
+check('from a spell idea, back says Back', (await page.textContent('.detail .back')).trim() === 'Back');
+await page.click('.detail .back');
+check('and leads to the idea', (await page.locator('.detail').count()) === 0 && (await page.locator('.dossier').count()) === 1);
+
 // edit the plan
 await page.fill('.dossier-title', 'Gas leak fireball');
 await page.fill('.dossier label:has-text("What should happen") textarea', 'Blow the door, blame the gas.');

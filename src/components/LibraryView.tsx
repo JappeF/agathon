@@ -351,6 +351,7 @@ export function LibraryView({ selectedId }: { selectedId?: string }) {
       {selected && (
         <EffectDetail
           effect={selected}
+          backLabel="Library"
           character={character}
           terms={terms}
           tagsOn={parsed.tags.filter((t) => !t.neg).map((t) => t.value)}
