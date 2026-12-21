@@ -606,6 +606,15 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-ra
   padding-bottom: 0.2rem;
   border-bottom: 1px solid #d9b45a33;
 }
+/* play mode is for reading and rolling: lower rows and less air (editing keeps 44px rows, for
+   the single dots) */
+.playing .block { margin-bottom: 0.35rem; }
+.playing .block-title { margin: 0.2rem 0 0.1rem; }
+.playing .tab-body .trait-row { min-height: 36px; }
+.playing .trait-label:has(.trait-spec) { padding-block: 0.1rem 0.3rem; }
+.playing .trait-spec { line-height: 1.1; }
+.playing .line-list li { padding: 0.2rem 0; }
+.playing .pin-list { margin-top: 0.35rem; }
 /* a title that folds its group (the Traits tab): the whole line is the button */
 .fold-title { padding-bottom: 0; }
 .fold-btn {
@@ -784,10 +793,6 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 
 /* ---------- the Quintessence/Paradox wheel ---------- */
 .wheel { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.2rem; }
-/* phones: wheel and steppers stack, both centred */
-@media (max-width: 599.98px) {
-  .wheel { justify-content: center; }
-}
 .wheel-svg { width: 200px; height: 200px; flex: none; }
 .wheel-ring { fill: none; stroke: #d9b45a33; stroke-width: 1; }
 .wheel-dot { fill: var(--gold-hot); }
@@ -800,6 +805,13 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .wheel-controls { display: grid; gap: 0.6rem; }
 .stepper { display: flex; align-items: center; gap: 0.4rem; }
 .stepper-label { min-width: 7.5rem; font-weight: 700; font-size: 0.9rem; }
+/* phones: the steppers beside the wheel, each with its name above the two buttons */
+@media (max-width: 599.98px) {
+  .wheel { flex-wrap: nowrap; justify-content: center; }
+  .wheel-svg { width: min(200px, calc(100% - 7.5rem)); height: auto; aspect-ratio: 1; }
+  .stepper { flex-wrap: wrap; justify-content: center; width: 6.3rem; }
+  .stepper-label { min-width: 100%; text-align: center; line-height: 1.2; }
+}
 .stepper-label.q { color: var(--gold-hot); }
 .stepper-label.p { color: #ff8fb1; }
 .step {
@@ -2068,6 +2080,9 @@ html:has(.help) { scroll-padding-top: var(--bar-h); }
   border-radius: 4px;
   transition: color 0.15s;
 }
+/* the tap strip fills the row's height */
+.trait-row .trait-pick { position: relative; }
+.trait-row .trait-pick::after { content: ''; position: absolute; inset: -6px 0; }
 .trait-pick:hover { color: var(--gold-hot); }
 .trait-pick:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .trait-row.picked { background: linear-gradient(90deg, #d9b45a24, transparent 75%); box-shadow: inset 2px 0 0 var(--gold); }

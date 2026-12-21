@@ -351,11 +351,15 @@ await page.setViewportSize({ width: 1300, height: 900 });
 await goTab('background');
 const idTops = await page.$$eval('.block:has(.fold-btn:text-is("Identity")) .field-value', (vs) => vs.map((v) => Math.round(v.getBoundingClientRect().top)));
 check('Identity: values start level when one wraps', idTops.length === 2 && idTops[0] === idTops[1], idTops.join());
+const bgBlocks = await page.$$eval('.tab-body .fold-btn', (bs) => bs.map((b) => b.textContent.trim()).join());
+check('playing: empty blocks left out', bgBlocks === 'Identity,Backgrounds', bgBlocks);
 check('Backgrounds show their number before the dots', (await page.textContent('.trait-row:has-text("Avatar") .trait-num')).trim() === '3');
 await page.screenshot({ path: 'shots/look-background.png' });
 await goTab('traits');
+const rowH = await page.$eval('.trait-row:has(.trait-pick:text-is("Wits"))', (r) => Math.round(r.getBoundingClientRect().height)).catch(() => page.locator('.trait-row:has-text("Wits")').first().evaluate((r) => Math.round(r.getBoundingClientRect().height)));
+check('playing: rows of 36px', rowH === 36, `${rowH}px`);
 const specGap = await page.$eval('.trait-row .trait-spec', (e) => Math.round(e.closest('.trait-row').getBoundingClientRect().bottom - e.getBoundingClientRect().bottom));
-check('a specialty keeps off the line under it', specGap >= 5, `${specGap}px`);
+check('a specialty keeps off the line under it', specGap >= 4, `${specGap}px`);
 await page.screenshot({ path: 'shots/look-traits.png' });
 await goTab('magick');
 const edge = await page.$eval('.pin-row', (e) => [getComputedStyle(e, '::before').width, getComputedStyle(e).getPropertyValue('--sp').trim(), /sph-/.test(e.className)].join());
@@ -369,6 +373,20 @@ await page.click('button:has-text("Add your own spell")');
 const lines = await page.$$eval('.line-edit .text-input', (is) => is.map((i) => Math.round(i.getBoundingClientRect().height)));
 check('line fields as tall as the rated ones (38px)', lines.length === 2 && lines.every((h) => h === 38), lines.join());
 await page.screenshot({ path: 'shots/look-edit.png', fullPage: true });
+await page.setViewportSize({ width: 390, height: 844 });
+await goTab('background');
+check('editing: every block is back', (await page.locator('.tab-body .fold-btn').count()) === 8);
+for (const w of [390, 320]) {
+  await page.setViewportSize({ width: w, height: 844 });
+  await goTab('magick');
+  const beside = await page.$eval('.wheel', (e) => {
+    const s = e.querySelector('.wheel-svg').getBoundingClientRect();
+    const b = [...e.querySelectorAll('.step')].map((x) => x.getBoundingClientRect());
+    return { wheel: Math.round(s.width), ok: b.every((r) => r.left >= s.right && r.right <= e.getBoundingClientRect().right + 1 && r.top >= s.top - 10 && r.bottom <= s.bottom + 10 && r.width === 44) };
+  });
+  check(`${w}px: the buttons beside the wheel`, beside.ok, JSON.stringify(beside));
+}
+await page.locator('.wheel').screenshot({ path: 'shots/look-wheel-320.png' });
 await page.setViewportSize({ width: 320, height: 640 });
 for (const t of ['magick', 'background']) {
   await goTab(t);

@@ -59,9 +59,13 @@ function useFolded() {
   return { isOpen: (title: string) => !folded.includes(title), toggle };
 }
 
-/** A block whose title folds it away (its content isn't rendered while folded). */
-function FoldBlock({ title, fold, children }: { title: string; fold: ReturnType<typeof useFolded>; children: React.ReactNode }) {
+/**
+ * A block whose title folds it away (its content isn't rendered while folded). `hidden`: nothing
+ * in it, in play mode; Edit brings it back.
+ */
+function FoldBlock({ title, fold, hidden, children }: { title: string; fold: ReturnType<typeof useFolded>; hidden?: boolean; children: React.ReactNode }) {
   const open = fold.isOpen(title);
+  if (hidden) return null;
   return (
     <div className="block">
       <FoldTitle title={title} open={open} onToggle={() => fold.toggle(title)} />
@@ -382,6 +386,19 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
   const rollWillpower = () =>
     openTray({ key: `wp:${c.id}`, characterId: c.id, label: 'Willpower', parts: [{ name: 'Willpower', dice: c.willpower }], difficulty: 6, wounds: false });
   const technocrat = isTechnocrat(c);
+  // the Background tab in play mode leaves out what has nothing in it
+  const blank = (vs: unknown[]) => !edit && !vs.some((v) => typeof v === 'string' && v.trim());
+  const bare = {
+    identity: blank([c.concept, c.affiliation, c.sect, c.essence, c.nature, c.demeanor, c.player, c.chronicle]),
+    backgrounds: !edit && c.backgrounds.length === 0,
+    merits: !edit && c.merits.length === 0,
+    flaws: !edit && c.flaws.length === 0,
+    appearance: blank(Object.values(c.description)),
+    story: blank([c.history, c.goals]),
+    gear: !edit && c.gear.length === 0,
+    weapons: !edit && c.combat.length === 0,
+  };
+  const noBackground = Object.values(bare).every(Boolean);
   const worst = woundLevel(c);
 
   const pills = (open: boolean, toggle: () => void) => (
@@ -422,7 +439,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
   };
 
   return (
-    <section className="view sheet">
+    <section className={`view sheet${edit ? '' : ' playing'}`}>
       <div className="sheet-head">
         <div className="sheet-actions">
           <button
@@ -646,7 +663,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
           <FoldBlock title="Quintessence and Paradox" fold={fold}>
             <QPWheel c={c} patch={patch} />
           </FoldBlock>
-          <FoldBlock title="Focus" fold={fold}>
+          <FoldBlock title="Focus" fold={fold} hidden={!edit && c.focus.length === 0}>
             <LineList
               items={c.focus}
               edit={edit}
@@ -764,8 +781,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               </p>
             )}
           </FoldBlock>
-          <FoldBlock title="Wonders" fold={fold}>
-            {c.wonders.length === 0 && !edit && <p className="empty-small">No Wonders.</p>}
+          <FoldBlock title="Wonders" fold={fold} hidden={!edit && c.wonders.length === 0}>
             {c.wonders.map((w, i) => (
               <div key={i} className="wonder">
                 {edit ? (
@@ -868,9 +884,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
             );
           })}
           </div>
-          <div className="block">
-            <FoldTitle title="Other traits" open={fold.isOpen('Other traits')} onToggle={() => fold.toggle('Other traits')} />
-            {fold.isOpen('Other traits') && (
+          <FoldBlock title="Other traits" fold={fold} hidden={!edit && c.otherTraits.length === 0}>
             <RatedList
               items={c.otherTraits}
               edit={edit}
@@ -882,19 +896,16 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               picked={(n) => picks.includes(n)}
               onPick={pick}
             />
-            )}
-          </div>
+          </FoldBlock>
         </div>
       )}
 
       {tab === 'background' && (
         <div className="tab-body spread">
+          {noBackground && <p className="empty-small">Nothing here yet. Tap Edit to fill in who this mage is: identity, Backgrounds, Merits, story, gear.</p>}
           {/* two fixed columns: CSS columns rebalanced (blocks jumped across) whenever one folded */}
           <div className="spread-col">
-          <FoldBlock title="Identity" fold={fold}>
-            {!edit && ![c.concept, c.affiliation, c.sect, c.essence, c.nature, c.demeanor, c.player, c.chronicle].some((v) => v?.trim()) && (
-              <p className="empty-small">No concept, affiliation or nature yet.</p>
-            )}
+          <FoldBlock title="Identity" fold={fold} hidden={bare.identity}>
           <div className="field-grid">
             <PickField label="Concept" value={c.concept} edit={edit} onChange={(concept) => patch({ concept })} picks={CONCEPTS} />
             <PickField label="Affiliation" value={c.affiliation} edit={edit} onChange={(affiliation) => patch({ affiliation })} picks={AFFILIATIONS} />
@@ -919,7 +930,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
             ))}
           </div>
           </FoldBlock>
-          <FoldBlock title="Backgrounds" fold={fold}>
+          <FoldBlock title="Backgrounds" fold={fold} hidden={bare.backgrounds}>
             <RatedList
               items={c.backgrounds}
               edit={edit}
@@ -932,16 +943,15 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               onPick={pick}
             />
           </FoldBlock>
-          <FoldBlock title="Merits" fold={fold}>
+          <FoldBlock title="Merits" fold={fold} hidden={bare.merits}>
             <RatedList items={c.merits} kind="cost" edit={edit} onChange={(merits) => patch({ merits })} addLabel="Add merit" empty="No Merits." picks={MERITS} technocrat={technocrat} />
           </FoldBlock>
-          <FoldBlock title="Flaws" fold={fold}>
+          <FoldBlock title="Flaws" fold={fold} hidden={bare.flaws}>
             <RatedList items={c.flaws} kind="cost" edit={edit} onChange={(flaws) => patch({ flaws })} addLabel="Add flaw" empty="No Flaws." picks={FLAWS} technocrat={technocrat} />
           </FoldBlock>
           </div>
           <div className="spread-col">
-          <FoldBlock title="Appearance" fold={fold}>
-            {!edit && !Object.values(c.description).some((v) => typeof v === 'string' && v.trim()) && <p className="empty-small">No description yet.</p>}
+          <FoldBlock title="Appearance" fold={fold} hidden={bare.appearance}>
           <div className="field-grid">
             {(
               [
@@ -960,16 +970,14 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
           </div>
             <LongText label="Description" value={c.description.text} edit={edit} onChange={(text) => patch({ description: { ...c.description, text } })} />
           </FoldBlock>
-          <FoldBlock title="Story" fold={fold}>
-            {!edit && !c.history.trim() && !c.goals.trim() && <p className="empty-small">No history or goals yet.</p>}
+          <FoldBlock title="Story" fold={fold} hidden={bare.story}>
             <LongText label="History" value={c.history} edit={edit} onChange={(history) => patch({ history })} />
             <LongText label="Goals and destiny" value={c.goals} edit={edit} onChange={(goals) => patch({ goals })} />
           </FoldBlock>
-          <FoldBlock title="Gear" fold={fold}>
+          <FoldBlock title="Gear" fold={fold} hidden={bare.gear}>
             <LineList items={c.gear} edit={edit} onChange={(gear) => patch({ gear })} addLabel="Add gear" empty="No gear listed." />
           </FoldBlock>
-          <FoldBlock title="Weapons" fold={fold}>
-            {c.combat.length === 0 && !edit && <p className="empty-small">No weapons listed.</p>}
+          <FoldBlock title="Weapons" fold={fold} hidden={bare.weapons}>
             {c.combat.map((w, i) =>
               edit ? (
                 <div key={i} className="weapon-edit">

@@ -230,7 +230,9 @@ await page.waitForTimeout(200);
 const notesOver = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
 check('Notes notebook fits the window, no stray scrollbar', notesOver === 0, `${notesOver}px over`);
 // wide Background tab: folding a block leaves the others in their column (CSS columns rebalanced them)
+// (editing: in play mode this new character's empty blocks are left out)
 await page.click('.tab:has-text("Background")');
+await page.click('.lock');
 const bgCols = () =>
   page.$$eval('.tab-body .fold-btn', (bs) => bs.map((b) => `${b.textContent.trim()}@${Math.round(b.getBoundingClientRect().left)}`).join());
 const bgBefore = await bgCols();
@@ -242,6 +244,7 @@ const bgAfter = await bgCols();
 check('wide Background: two columns that stay put when folding', bgBefore === bgAfter && new Set(bgBefore.split(',').map((x) => x.split('@')[1])).size === 2, `${bgBefore} | ${bgAfter}`);
 await page.click('.fold-btn:has-text("Identity")');
 await page.click('.fold-btn:has-text("Appearance")');
+await page.click('.lock');
 await page.click('.tab:has-text("Magick")');
 await page.click('.lock');
 await page.setViewportSize({ width: 390, height: 844 });
@@ -319,10 +322,10 @@ check('wheel steppers drawn alike', await page.$$eval('.wheel .step svg', (s) =>
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(150);
   const wheelMid = await page.$eval('.wheel', (wh) => {
-    const r = wh.getBoundingClientRect(), s = wh.querySelector('.wheel-svg').getBoundingClientRect();
-    return Math.round(Math.abs(s.left + s.width / 2 - (r.left + r.width / 2)));
+    const r = wh.getBoundingClientRect(), s = wh.querySelector('.wheel-svg').getBoundingClientRect(), k = wh.querySelector('.wheel-controls').getBoundingClientRect();
+    return Math.round(Math.abs((s.left + k.right) / 2 - (r.left + r.width / 2)));
   });
-  check('phones: the wheel sits in the middle', wheelMid <= 2, String(wheelMid));
+  check('phones: the wheel and its buttons sit in the middle', wheelMid <= 2, String(wheelMid));
 }
 await page.click('.lock');
 await page.click('.sheet-title .vitals-bar');
