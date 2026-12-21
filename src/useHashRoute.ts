@@ -52,19 +52,30 @@ window.addEventListener('hashchange', (e) => {
   }
 });
 
-/** The page fills in bit by bit (the database, the library): keep at it until it is long enough. */
+/**
+ * The page fills in bit by bit (the database, the library), and on a slow phone the page you
+ * left is still on screen for a moment: hold the position until it has kept for half a second
+ * after the page settled. The first touch, key or scroll of your own ends it.
+ */
 function scrollBackTo(y: number) {
-  const until = performance.now() + 1500;
-  let steady = 0;
+  const start = performance.now();
+  let since = 0;
+  let height = 0;
   let stop = false;
   const cancel = () => (stop = true);
   const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange'];
   inputs.forEach((t) => window.addEventListener(t, cancel, { passive: true, once: true }));
+  let last = start;
   const step = () => {
+    const now = performance.now();
+    const h = document.documentElement.scrollHeight;
+    // a new height, a slip, or a frame that took long (still busy building): count anew
+    if (h !== height || Math.abs(scrollY - y) >= 2 || now - last > 100) since = now;
+    height = h;
+    last = now;
     if (!stop) {
-      steady = Math.abs(scrollY - y) < 2 ? steady + 1 : 0;
-      if (!steady) window.scrollTo(0, y);
-      if (steady < 12 && performance.now() < until) return void requestAnimationFrame(step);
+      if (Math.abs(scrollY - y) >= 2) window.scrollTo(0, y);
+      if (now - since < 500 && now - start < 8000) return void requestAnimationFrame(step);
     }
     inputs.forEach((t) => window.removeEventListener(t, cancel));
   };
