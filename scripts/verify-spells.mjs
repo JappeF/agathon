@@ -319,7 +319,8 @@ check('back to the list is a pill beside Delete idea', head.pill && head.h[0] ==
 await page.locator('.dossier .sheet-head').screenshot({ path: 'shots/dossier-head.png' });
 
 // the list and the sheet
-await page.click('.dossier .back:has-text("Back")');
+check('the back pill says Back', (await text('.dossier .back')).trim() === 'Back');
+await page.click('.nav-item:has-text("Spell ideas")');
 await page.waitForSelector('.spell-card');
 check('list shows the idea', /Gas leak fireball/.test(await text('.spell-list')) && /last botched/.test(await text('.spell-list')));
 await page.fill('.spells .add-row .text-input', 'Kill every streetlight');
@@ -347,6 +348,50 @@ await page.locator('.spell-list').screenshot({ path: 'shots/spell-cards.png' });
 await page.setViewportSize({ width: 390, height: 844 });
 await page.click('.nav-char .nav-item');
 await page.waitForSelector('.sheet-name');
+
+// Back (the button, and the browser's own) finds the page where you left it
+{
+  await page.setViewportSize({ width: 390, height: 600 });
+  const y = () => page.evaluate(() => Math.round(scrollY));
+  const settled = (want) => page.waitForFunction((w) => Math.abs(scrollY - w) < 3, want, { timeout: 3000 }).then(() => true, () => false);
+  const sheetRow = page.locator('.pin-row:has-text("Gas leak fireball")');
+  await sheetRow.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  const left = await y();
+  await sheetRow.click();
+  await page.waitForSelector('.dossier');
+  await page.click('.dossier .back');
+  await page.waitForSelector('.sheet-name');
+  check('Back finds the sheet where you left it', left > 300 && (await settled(left)), `${left} -> ${await y()}`);
+  await sheetRow.click();
+  await page.waitForSelector('.dossier');
+  await page.goBack();
+  await page.waitForSelector('.sheet-name');
+  check("the browser's back too", await settled(left), `${left} -> ${await y()}`);
+  // the library, past Show more: detail, start an idea, and back to the same card
+  await page.evaluate(() => (location.hash = '#/library'));
+  await page.waitForSelector('.effect-card');
+  await page.click('.load-more');
+  const card = page.locator('.effect-item >> nth=55');
+  await card.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+  await page.waitForTimeout(200);
+  const lib = await y();
+  await card.locator('.effect-card').click();
+  await page.click('.start-spell');
+  await page.waitForSelector('.dossier');
+  await page.click('.dossier .back');
+  await page.click('.detail .back');
+  check('from the library: back at the same card', lib > 3000 && (await settled(lib)), `${lib} -> ${await y()}`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  // that idea was only for this check
+  await page.evaluate(() => (location.hash = '#/spells'));
+  await page.click('.spell-card >> nth=0');
+  await page.click('button:has-text("Delete idea")');
+  await page.click('.modal .btn-danger');
+  await page.waitForSelector('.spell-card');
+  await page.click('.nav-char .nav-item');
+  await page.waitForSelector('.sheet-name');
+}
 
 // delete one idea, then the character takes the other with it
 await page.click('.pin-row:has-text("Kill every streetlight")');

@@ -40,7 +40,7 @@ Library data: edit `library/src/*.json`, then `node library/scripts/build.mjs` a
 - `src/db/db.ts`: Dexie tables `characters`, `spells`, `sheetFiles` (imported PDFs, plus the device's blank sheet as `__blank__`), `books`; `copyCharacter`, `deleteCharacter`, `freeName`.
 - `src/character.ts`: the M20 model, `clampWheel` (M20 p. 331), wound helpers, `healthMarkLines` (the / X * marks as lines, shared by the screen and the PDF export), `characterLine`.
 - `src/useDraft.ts`: the debounced local copy behind the sheet and the spell dossier.
-- `src/useHashRoute.ts`: hash routes `#/library[/<effect>]`, `#/spells[/<id>]`, `#/characters/<id>/<tab>`; `activeCharacter.ts` is the character in play.
+- `src/useHashRoute.ts`: hash routes `#/library[/<effect>]`, `#/spells[/<id>]`, `#/characters/<id>/<tab>`; `activeCharacter.ts` is the character in play. It also numbers every history entry (`history.state.n`) and keeps its scroll position, so going back (`goBack`, or the browser's own) finds the page where it was left.
 - `src/components/CharacterSheet.tsx`: the sheet (play/edit, mini bar, tabs); `CharacterMenu.tsx`: the switcher with Import and backup.
 - `src/sheets/mrgone.ts` + `mrgone-m20-2page*.json`: PDF read/write; `src/sheetActions.ts`: import diff, export, blank sheet, portrait in the PDF; `functions/blank-sheet.js`: the Pages Function that passes Mr. Gone's blank sheet on.
 - `src/library/`: `data.ts` (lazy effects.json), `search.ts` (query parser, `deficit`, `difficulties`); `LibraryView.tsx`, `EffectDetail.tsx`.

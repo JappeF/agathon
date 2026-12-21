@@ -10,7 +10,7 @@ import { useEffects, type Effect } from '../library/data';
 import { deficit, parseQuery, search, topSphere } from '../library/search';
 import { newSpell, newVersion, normalizeSpell, OUTCOMES, versionCombo, versionLabel, type Outcome, type Spell, type SpellVersion } from '../spells';
 import { SPHERES, type Sphere } from '../types';
-import { backTo, go } from '../useHashRoute';
+import { go, goBack } from '../useHashRoute';
 import { ComboChips } from './ComboChips';
 import { EffectDetail } from './EffectDetail';
 import { CastDifficulties } from './DiceTray';
@@ -165,9 +165,9 @@ function SpellDossier({ id }: { id: string }) {
     <section className="view dossier">
       <div className="sheet-head">
         {/* to the sheet, the library or the list: wherever the idea was opened from */}
-        <a className="btn back" href={backTo('#/spells')}>
+        <button type="button" className="btn back" onClick={() => goBack('spells')}>
           <Icon name="back" size={16} /> Back
-        </a>
+        </button>
         <span className="dossier-actions">
           {/* the idea travels in the link; other apps show its title and goal (functions/i) */}
           <ShareButton url={async () => spellIdeaUrl(await encodeSpellShare(s))} title={s.title || 'Spell idea'} label="Share this spell idea" />

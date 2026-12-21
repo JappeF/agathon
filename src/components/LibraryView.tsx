@@ -17,10 +17,13 @@ const PAGE = 40;
 
 // remembered while the app is open, so switching tabs doesn't lose the search
 let lastQuery = '';
+// and how far the list was opened up, so going back finds the same card
+let lastLimit = PAGE;
 
 /** Open the library with this search (e.g. a tag picked on the sheet). */
 export function searchLibrary(query: string) {
   lastQuery = query;
+  lastLimit = PAGE;
   go('library');
 }
 
@@ -121,16 +124,20 @@ export function LibraryView({ selectedId }: { selectedId?: string }) {
   const effects = useEffects();
   const [query, setQuery] = useState(lastQuery);
   const [prefs, setPrefs] = useState(loadPrefs);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(lastLimit);
   const [nearLimit, setNearLimit] = useState(10);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const { active: character } = useActiveCharacter();
 
   useEffect(() => {
+    if (lastQuery === query) return;
     lastQuery = query;
     setLimit(PAGE);
     setNearLimit(10);
   }, [query]);
+  useEffect(() => {
+    lastLimit = limit;
+  }, [limit]);
   useEffect(() => {
     try {
       localStorage.setItem(PREFS, JSON.stringify(prefs));

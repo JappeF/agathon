@@ -24,14 +24,58 @@ const parse = (): Route => {
   return { view, parts: parts.filter(Boolean) };
 };
 
-// the page in the app before this one (oldURL, so a tab set with replaceState counts)
-let before = '';
+// Where you were on each page visited. Going back builds the page anew, so its scroll position
+// is kept here: every history entry gets a number in history.state, and the position goes with it.
+const stamped = (): number | undefined => history.state?.n;
+let entry = stamped() ?? 0;
+const positions = new Map<number, number>();
+const stamp = () => history.replaceState({ ...history.state, n: entry }, '');
+stamp();
+
+window.addEventListener('scroll', () => positions.set(entry, scrollY), { passive: true });
+
 window.addEventListener('hashchange', (e) => {
-  const old = e.oldURL ? new URL(e.oldURL).hash : '';
-  if (old.startsWith('#/') && old !== location.hash) before = old;
+  const n = stamped();
+  // our own event after a replaceState (a sheet tab): still the same entry
+  if (!e.oldURL) {
+    if (n === undefined) stamp();
+    return;
+  }
+  if (n !== undefined) {
+    entry = n;
+    const y = positions.get(n);
+    if (y !== undefined) scrollBackTo(y);
+  } else {
+    entry++;
+    stamp();
+    positions.set(entry, scrollY);
+  }
 });
-/** Where a Back button leads: the page you came from, or `home` when this one was opened directly. */
-export const backTo = (home: string) => before || home;
+
+/** The page fills in bit by bit (the database, the library): keep at it until it is long enough. */
+function scrollBackTo(y: number) {
+  const until = performance.now() + 1500;
+  let steady = 0;
+  let stop = false;
+  const cancel = () => (stop = true);
+  const inputs = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'hashchange'];
+  inputs.forEach((t) => window.addEventListener(t, cancel, { passive: true, once: true }));
+  const step = () => {
+    if (!stop) {
+      steady = Math.abs(scrollY - y) < 2 ? steady + 1 : 0;
+      if (!steady) window.scrollTo(0, y);
+      if (steady < 12 && performance.now() < until) return void requestAnimationFrame(step);
+    }
+    inputs.forEach((t) => window.removeEventListener(t, cancel));
+  };
+  requestAnimationFrame(step);
+}
+
+/** A Back button: to the page you came from, or to `home` when this one was opened directly. */
+export const goBack = (home: string) => {
+  if (entry > 0) history.back();
+  else go(home);
+};
 
 /** Route from the URL hash (#/characters/<id>/<tab>), so back and links work. */
 export function useHashRoute(): Route {
