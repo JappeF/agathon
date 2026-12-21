@@ -101,8 +101,8 @@ export function EffectDetail({
     <div className="detail-overlay" onClick={onClose}>
       <article className="detail" role="dialog" aria-modal="true" aria-label={effect.name} tabIndex={-1} ref={box} onClick={(e) => e.stopPropagation()}>
         <div className="detail-top">
-          <button type="button" className="back" onClick={onClose}>
-            <Icon name="back" /> Library
+          <button type="button" className="btn back" onClick={onClose}>
+            <Icon name="back" size={16} /> Library
           </button>
           <span className="detail-top-end">
             <ShareButton url={() => librarySpellUrl(effect.id)} title={effect.name} label="Share a link to this spell" />
@@ -115,7 +115,7 @@ export function EffectDetail({
                 title={pinned ? `Remove from ${character.name}'s favorites` : `Add to ${character.name}'s favorites`}
                 onClick={onPin}
               >
-                <Icon name="star" size={20} filled={pinned} />
+                <Icon name="star" size={18} filled={pinned} />
               </button>
             )}
           </span>

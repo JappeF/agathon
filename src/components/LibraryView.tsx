@@ -3,7 +3,7 @@ import { useActiveCharacter } from '../activeCharacter';
 import { toggleFavorite } from '../favorites';
 import { startSpellFrom } from '../spellActions';
 import { sourceLabel, useEffects, type Effect } from '../library/data';
-import { parseQuery, search, setSphereInQuery, sphereRankInQuery, type Hit } from '../library/search';
+import { parseQuery, search, setSphereInQuery, sphereRankInQuery, type Hit, topSphere } from '../library/search';
 import { SPHERES, type Sphere } from '../types';
 import { go } from '../useHashRoute';
 import { ComboChips } from './ComboChips';
@@ -35,12 +35,6 @@ const loadPrefs = (): { castable: boolean; others: boolean } => {
     return { castable: false, others: false };
   }
 };
-
-/** The Sphere that colours a card: the highest-ranked one of the combo shown first. */
-function accentSphere(e: Effect, combo: number): Sphere {
-  const entries = Object.entries(e.combos[combo].spheres) as [Sphere, number][];
-  return entries.sort((a, b) => b[1] - a[1])[0]?.[0] ?? 'Prime';
-}
 
 /**
  * One effect as a card. Only the first (best matching) way to cast it is shown, with
@@ -87,7 +81,7 @@ function EffectCard({
           <Icon name="star" size={18} filled={pinned} />
         </button>
       )}
-      <button type="button" className={`effect-card kind-${e.kind} sph-${accentSphere(e, first)}`} onClick={onOpen}>
+      <button type="button" className={`effect-card kind-${e.kind} sph-${topSphere(e.combos[first]) ?? 'Prime'}`} onClick={onOpen}>
         <span className="effect-head">
           <span className="effect-name">
             <Highlighted text={e.name} terms={terms} />

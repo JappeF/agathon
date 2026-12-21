@@ -61,7 +61,7 @@ export function BooksPanel() {
               {b ? (
                 <span className="book-state">
                   {b.pages.length} pages, added {when(b.importedAt)}
-                  <button type="button" className="link-btn" onClick={() => setRemoving(id)}>
+                  <button type="button" className="btn btn-small danger" onClick={() => setRemoving(id)}>
                     Remove
                   </button>
                 </span>

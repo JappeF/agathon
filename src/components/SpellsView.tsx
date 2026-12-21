@@ -7,7 +7,7 @@ import { useActiveCharacter } from '../activeCharacter';
 import type { Character } from '../character';
 import { db, requestPersistence, saveSpell } from '../db/db';
 import { useEffects, type Effect } from '../library/data';
-import { deficit, parseQuery, search } from '../library/search';
+import { deficit, parseQuery, search, topSphere } from '../library/search';
 import { newSpell, newVersion, normalizeSpell, OUTCOMES, versionCombo, versionLabel, type Outcome, type Spell, type SpellVersion } from '../spells';
 import { SPHERES, type Sphere } from '../types';
 import { go } from '../useHashRoute';
@@ -92,7 +92,7 @@ function SpellList() {
         {list.map((s) => {
           const v = s.versions[s.versions.length - 1];
           const combo = versionCombo(v);
-          const top = (Object.entries(combo.spheres) as [Sphere, number][]).sort((a, b) => b[1] - a[1])[0]?.[0];
+          const top = topSphere(combo);
           const last = s.log[s.log.length - 1];
           return (
             <li key={s.id}>
@@ -261,7 +261,7 @@ function SpellDossier({ id }: { id: string }) {
                     >
                       Make this the plan
                     </button>
-                    <button type="button" className="link-btn" onClick={() => patch({ versions: s.versions.filter((x) => x.id !== v.id) })}>
+                    <button type="button" className="btn btn-small danger" onClick={() => patch({ versions: s.versions.filter((x) => x.id !== v.id) })}>
                       Remove
                     </button>
                   </div>
@@ -280,7 +280,7 @@ function SpellDossier({ id }: { id: string }) {
               if (!e) return null;
               return (
                 <li key={eid} className="linked-effect">
-                  <button type="button" className="pin-row" onClick={() => setOpenEffect(eid)}>
+                  <button type="button" className={`pin-row sph-${topSphere(e.combos[0])}`} onClick={() => setOpenEffect(eid)}>
                     <span className="pin-name">{e.name}</span>
                     <ComboChips combo={e.combos[0]} dots={dots} />
                   </button>

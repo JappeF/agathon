@@ -167,6 +167,9 @@ export function deficit(c: Combo, dots: Dots) {
   return d;
 }
 
+/** The Sphere that colours a card: the highest-ranked one (none while there are no Spheres). */
+export const topSphere = (c: Combo): Sphere | undefined => (Object.entries(c.spheres) as [Sphere, number][]).sort((a, b) => b[1] - a[1])[0]?.[0];
+
 export const highestRank = (c: Combo) => Math.max(0, ...Object.values(c.spheres).map((r) => r ?? 0));
 
 /** Base difficulty from M20 p. 501: highest Sphere +3 / +4 / +5, never below 3. */

@@ -24,7 +24,8 @@ import { AFFILIATIONS, ARCHETYPES, BACKGROUNDS, CONCEPTS, ESSENCES, FLAWS, INSTR
 import { focusPart, instrumentsOf, setFocusPart, toggleInstrument, type FocusPart } from '../focus';
 import { TraitPicker } from './TraitPicker';
 import { useEffects, type Effect } from '../library/data';
-import { deficit } from '../library/search';
+import { deficit, topSphere } from '../library/search';
+import { versionCombo } from '../spells';
 import { ComboChips } from './ComboChips';
 import { EffectDetail } from './EffectDetail';
 import { searchLibrary } from './LibraryView';
@@ -699,7 +700,7 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
                   const combo = e.combos[bestCombo(e, c.spheres)];
                   return (
                     <li key={id} className="fav-edit">
-                      <button type="button" className="pin-row" onClick={() => setOpenEffect(id)}>
+                      <button type="button" className={`pin-row sph-${topSphere(combo)}`} onClick={() => setOpenEffect(id)}>
                         <span className="pin-name">{e.name}</span>
                         <ComboChips combo={combo} dots={c.spheres} />
                       </button>
@@ -746,13 +747,16 @@ export function CharacterSheet({ id, tab: tabParam }: { id: string; tab?: string
               <ul className="pin-list">
                 {[...spellIdeas]
                   .sort((a, b) => b.updatedAt - a.updatedAt)
-                  .map((sp) => (
-                    <li key={sp.id}>
-                      <a className="pin-row" href={`#/spells/${encodeURIComponent(sp.id)}`}>
-                        <span className="pin-name">{sp.title || 'Untitled idea'}</span>
-                      </a>
-                    </li>
-                  ))}
+                  .map((sp) => {
+                    const top = topSphere(versionCombo(sp.versions[sp.versions.length - 1]));
+                    return (
+                      <li key={sp.id}>
+                        <a className={`pin-row${top ? ` sph-${top}` : ''}`} href={`#/spells/${encodeURIComponent(sp.id)}`}>
+                          <span className="pin-name">{sp.title || 'Untitled idea'}</span>
+                        </a>
+                      </li>
+                    );
+                  })}
               </ul>
             ) : (
               <p className="empty-small">

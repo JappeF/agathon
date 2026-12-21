@@ -24,6 +24,9 @@ const demo = {
   characters: [
     {
       name: 'Dice test',
+      // long enough to wrap in its column, beside a short one
+      concept: 'Hedge-wizard of the old quarter',
+      affiliation: 'Traditions',
       traits: { Strength: 2, Dexterity: 3, Stamina: 2, Charisma: 2, Manipulation: 2, Appearance: 2, Perception: 3, Intelligence: 4, Wits: 3, Esoterica: 4, Occult: 2 },
       // Esoterica's counts (four dots); Forces' doesn't (three)
       specialties: { Esoterica: 'Hermetic sigils', Forces: 'Fire and lightning' },
@@ -341,6 +344,36 @@ check('320px: no sideways scroll with the tray open', await page.evaluate(() => 
   check('320px: the tray fits', box && box.x >= 0 && box.x + box.width <= 320, JSON.stringify(box));
 }
 await page.screenshot({ path: 'shots/dice-320.png' });
+
+// ---------- the sheet's look, on this same character ----------
+await page.click('.dice-tray .tray-close');
+await page.setViewportSize({ width: 1300, height: 900 });
+await goTab('background');
+const idTops = await page.$$eval('.block:has(.fold-btn:text-is("Identity")) .field-value', (vs) => vs.map((v) => Math.round(v.getBoundingClientRect().top)));
+check('Identity: values start level when one wraps', idTops.length === 2 && idTops[0] === idTops[1], idTops.join());
+check('Backgrounds show their number before the dots', (await page.textContent('.trait-row:has-text("Avatar") .trait-num')).trim() === '3');
+await page.screenshot({ path: 'shots/look-background.png' });
+await goTab('traits');
+const specGap = await page.$eval('.trait-row .trait-spec', (e) => Math.round(e.closest('.trait-row').getBoundingClientRect().bottom - e.getBoundingClientRect().bottom));
+check('a specialty keeps off the line under it', specGap >= 5, `${specGap}px`);
+await page.screenshot({ path: 'shots/look-traits.png' });
+await goTab('magick');
+const edge = await page.$eval('.pin-row', (e) => [getComputedStyle(e, '::before').width, getComputedStyle(e).getPropertyValue('--sp').trim(), /sph-/.test(e.className)].join());
+check('a favorite wears its Sphere on the edge, like the library', edge === '3px,#ff7a45,true', edge);
+await page.screenshot({ path: 'shots/look-magick.png', fullPage: true });
+await page.click('.lock');
+const areteTops = await page.$$eval('.arete-row .dot-btn', (ds) => new Set(ds.map((d) => Math.round(d.getBoundingClientRect().top))).size);
+check('wide, editing: Arete on one row', areteTops === 1, `${areteTops} rows`);
+await page.click('button:has-text("Add line")');
+await page.click('button:has-text("Add your own spell")');
+const lines = await page.$$eval('.line-edit .text-input', (is) => is.map((i) => Math.round(i.getBoundingClientRect().height)));
+check('line fields as tall as the rated ones (38px)', lines.length === 2 && lines.every((h) => h === 38), lines.join());
+await page.screenshot({ path: 'shots/look-edit.png', fullPage: true });
+await page.setViewportSize({ width: 320, height: 640 });
+for (const t of ['magick', 'background']) {
+  await goTab(t);
+  check(`320px, editing: ${t} fits`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+}
 
 check('no errors', errors.length === 0, errors.join(' | '));
 await browser.close();

@@ -404,10 +404,12 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-ra
    status pills; the tap area stays 44px. Gold main actions and the round pick buttons keep the
    height of their field */
 .sheet .btn-small:not(.pick-open),
-:is(.spells, .dossier, .library, .char-tools, .share-actions) .btn:not(.btn-gold) { min-height: 30px; height: 30px; position: relative; }
-:is(.spells, .dossier, .library, .char-tools, .share-actions) .btn:not(.btn-gold) { padding: 0 0.9rem; font-size: 0.85rem; }
+:is(.spells, .dossier, .library, .detail-top, .char-tools, .share-actions) .btn:not(.btn-gold) { min-height: 30px; height: 30px; position: relative; }
+:is(.spells, .dossier, .library, .detail-top, .char-tools, .share-actions) .btn:not(.btn-gold) { padding: 0 0.9rem; font-size: 0.85rem; }
 .sheet .btn-small:not(.pick-open)::after,
-:is(.spells, .dossier, .library, .char-tools, .share-actions) .btn:not(.btn-gold)::after { content: ''; position: absolute; inset: -7px 0; }
+:is(.spells, .dossier, .library, .detail-top, .char-tools, .share-actions) .btn:not(.btn-gold)::after { content: ''; position: absolute; inset: -7px 0; }
+/* the spell idea's head: back on the left, what you do with it on the right (as in the spell detail) */
+.dossier .sheet-head { justify-content: space-between; }
 .dossier-actions { display: inline-flex; align-items: center; gap: 0.4rem; }
 .shared-spell-goal { font-family: var(--font-flavor); font-style: italic; font-size: 1.05rem; white-space: pre-wrap; max-height: 9lh; overflow: auto; }
 .back {
@@ -421,7 +423,7 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-ra
   font-size: 0.9rem;
 }
 .back:hover { color: var(--gold-hot); }
-/* back as a dark pill, like the buttons beside it (the spell idea's head) */
+/* back as a dark pill, like the buttons beside it (spell idea, spell detail) */
 .btn.back { gap: 0.25rem; padding-left: 0.6rem; color: var(--ink); }
 .btn.back:hover { border-color: var(--gold); color: var(--gold-hot); }
 .btn.back:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
@@ -634,6 +636,8 @@ a:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-ra
 .trait-name { display: inline-flex; align-items: center; gap: 0.4rem; font-weight: 600; }
 .trait-name.big { font-family: var(--font-head); font-size: 1.2rem; color: var(--violet-soft); }
 .trait-spec { font-family: var(--font-flavor); font-style: italic; color: var(--ink-dim); font-size: 0.95rem; line-height: 1.2; }
+/* two lines in a 44px row: keep the specialty off the rule below it */
+.trait-label:has(.trait-spec) { padding-block: 0.25rem 0.4rem; }
 .trait-num { width: 1.2rem; text-align: right; color: var(--ink-faint); font-variant-numeric: tabular-nums; font-size: 0.85rem; }
 .sphere-row.zero .trait-name { color: var(--ink-faint); }
 @media (max-width: 359.98px) {
@@ -713,6 +717,10 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .dots-edit { gap: 0; }
 .dots-edit.dots-wide { flex-wrap: wrap; max-width: 150px; justify-content: flex-end; }
 .dots-edit.dots-wide .dot-btn { width: 30px; height: 36px; }
+/* ten in a row where the column has room for them */
+@media (min-width: 1000px) {
+  .dots-edit.dots-wide { flex-wrap: nowrap; max-width: none; }
+}
 .dot-btn { all: unset; box-sizing: border-box; width: 30px; height: 44px; display: grid; place-items: center; cursor: pointer; }
 .dot-btn .dot { width: 17px; height: 17px; }
 .dot-btn:focus-visible { outline: 2px solid var(--gold); border-radius: 6px; }
@@ -721,8 +729,8 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .wp-dots .dots .dot { width: min(18px, 100%); height: auto; aspect-ratio: 1; justify-self: center; }
 .wp-dots .dots .dot-btn { width: auto; height: 36px; }
 
-/* fields */
-.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.1rem; margin-bottom: 0.5rem; min-width: 0; }
+/* fields: at the top of their row, also when a neighbour's text wraps */
+.field { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr); gap: 0.1rem; margin-bottom: 0.5rem; min-width: 0; }
 /* an input's natural width (about 20 characters) must not stretch its grid column:
    on a narrow phone that pushed the edit-mode Background tab 70px off screen */
 .field .text-input { width: 100%; min-width: 0; }
@@ -760,6 +768,8 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .cost { color: var(--ink-dim); font-size: 0.88rem; }
 .line-list li { padding: 0.35rem 0; border-bottom: 1px solid var(--line); }
 .line-list li.line-edit, .line-list li:last-child { border-bottom: 0; }
+/* editing: rows as tall and as close as those of the rated lists */
+.line-list li.line-edit { min-height: 45px; margin: 0; padding: 0; }
 .line-edit { display: flex; gap: 0.3rem; align-items: center; margin-bottom: 0.3rem; }
 .rated-list li:last-child:not(.trait-row) { padding-top: 0.4rem; }
 .wonder { margin-bottom: 0.6rem; }
@@ -1136,11 +1146,7 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 @keyframes slide-in {
   from { transform: translateX(30px); opacity: 0; }
 }
-.detail-top { display: flex; align-items: center; justify-content: space-between; }
-.detail .back { all: unset; box-sizing: border-box; min-height: 44px; display: inline-flex; align-items: center; gap: 0.2rem; color: var(--ink-dim); font-weight: 600; cursor: pointer; }
-.detail .back:hover { color: var(--gold-hot); }
-/* all: unset drops the browser's focus ring, so these bring their own */
-.detail .back:focus-visible, .link-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; border-radius: var(--r-sm); }
+.detail-top { display: flex; align-items: center; justify-content: space-between; min-height: 44px; margin-bottom: 0.3rem; }
 .detail-name { font-family: var(--font-head); color: var(--gold-hot); font-size: 1.5rem; line-height: 1.25; margin: 0.2rem 0 0.5rem; }
 .detail-summary { font-size: 1.02rem; margin: 0 0 0.6rem; }
 .detail-system { color: var(--ink-dim); margin: 0 0 0.6rem; }
@@ -1257,8 +1263,6 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .portrait-remove::after { content: ''; position: absolute; inset: -8px -6px; }
 .portrait-remove:hover { color: #ff8fb1; border-color: #e0457b; }
 .portrait-remove:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
-.link-btn { all: unset; box-sizing: border-box; min-height: 32px; font-size: 0.8rem; color: var(--ink-faint); cursor: pointer; text-decoration: underline; }
-.link-btn:hover { color: #ff8fb1; }
 .import-portrait { display: grid; place-items: center; margin: 0.2rem 0 0.4rem; }
 
 .import-item { display: flex !important; align-items: center; gap: 0.7rem; }
@@ -1655,7 +1659,7 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .welcome .char-tools { width: 100%; text-align: left; margin-top: 0.6rem; }
 
 /* ---------- pinned effects ---------- */
-.detail-top-end { display: inline-flex; align-items: center; gap: 0.5rem; }
+.detail-top-end { display: inline-flex; align-items: center; gap: 0.4rem; }
 .effect-badges { flex: none; display: inline-flex; align-items: center; gap: 0.35rem; }
 .pinned-mark { display: grid; color: var(--gold); }
 .pin-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
@@ -1665,15 +1669,27 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
   width: 100%;
   display: grid;
   gap: 0.3rem;
-  padding: 0.55rem 0.7rem;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--gold-deep);
+  position: relative;
+  overflow: hidden;
+  padding: 0.55rem 0.7rem 0.55rem 0.9rem;
+  border: 1px solid var(--line-solid);
   border-radius: var(--r-sm);
-  background: var(--card);
+  background: linear-gradient(170deg, #22163a, var(--card) 45%);
   cursor: pointer;
-  transition: border-color 0.2s;
+  transition: border-color 0.25s;
 }
-.pin-row:hover { border-color: var(--gold-deep); }
+/* the library card in small: its Sphere as a glowing edge */
+.pin-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: linear-gradient(180deg, var(--sp, var(--gold)), transparent 130%);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--sp, var(--gold)) 40%, transparent);
+}
+.pin-row:hover { border-color: color-mix(in srgb, var(--sp, var(--gold)) 55%, var(--line-solid)); }
 .pin-row:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .pin-name { font-family: var(--font-head); font-weight: 600; color: var(--gold-hot); line-height: 1.25; }
 
@@ -1883,7 +1899,7 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .card-pin.on { color: var(--gold-hot); filter: drop-shadow(0 0 6px #d9b45a88); }
 .card-pin:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 /* the favorite star in the effect detail sits in the top bar, not over a card */
-.card-pin.detail-fav { position: static; width: 40px; height: 40px; }
+.card-pin.detail-fav { position: relative; inset: auto; }
 /* share a link (spell detail, spell idea): an icon that turns into a tick and "Link copied" */
 .share-btn {
   all: unset;
@@ -1901,9 +1917,10 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 .share-btn:hover { color: var(--gold); }
 .share-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: -2px; }
 .share-btn.done { color: var(--gold-hot); }
-/* beside Delete idea: the same round dark button, at the pills' height (44px to tap) */
-.dossier-actions .share-btn { width: 30px; height: 30px; border: 1px solid var(--line-solid); background: var(--bg-raised); }
-.dossier-actions .share-btn::after { content: ''; position: absolute; inset: -7px; }
+/* in the head of a spell idea or a spell's detail: round dark buttons at the pills' height,
+   44px high to tap */
+:is(.dossier-actions .share-btn, .detail-top-end .share-btn, .detail-top-end .detail-fav) { width: 30px; height: 30px; border: 1px solid var(--line-solid); background: var(--bg-raised); }
+:is(.dossier-actions .share-btn, .detail-top-end .share-btn, .detail-top-end .detail-fav)::after { content: ''; position: absolute; inset: -7px -3px; }
 .share-done {
   position: absolute;
   top: calc(100% + 2px);
@@ -1928,8 +1945,8 @@ input[type='checkbox']:disabled { opacity: 0.5; cursor: default; }
 
 /* ---------- favorite spells: library ones and the mage's own ---------- */
 .pin-list .fav-edit { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.2rem; }
-.pin-row.own-spell { cursor: default; border-left-color: var(--violet-soft); }
-.pin-row.own-spell:hover { border-color: var(--line); border-left-color: var(--violet-soft); }
+.pin-row.own-spell { --sp: var(--violet-soft); cursor: default; }
+.pin-row.own-spell:hover { border-color: var(--line-solid); }
 .own-note { font-size: 0.75rem; color: var(--ink-faint); }
 
 /* ---------- a field with a pick list (Affiliation, Sect) ---------- */

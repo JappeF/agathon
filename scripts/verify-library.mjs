@@ -127,6 +127,8 @@ check('detail tags are plain chips, not a pill around them', await page.$eval('.
 check('detail route', /^#\/library\/[a-z0-9-]+$/.test(new URL(page.url()).hash), new URL(page.url()).hash);
 // the share button next to the star copies a link with a preview card (/s/<id>)
 await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: BASE });
+const top = await page.$$eval('.detail-top :is(.back, .share-btn, .detail-fav)', (bs) => bs.map((b) => Math.round(b.getBoundingClientRect().height)));
+check('detail head: back, share and star all 30px', top.length >= 2 && top.every((h) => h === 30), top.join());
 await page.click('.detail .share-btn');
 await page.waitForTimeout(300);
 const spellLink = await page.evaluate(() => navigator.clipboard.readText());

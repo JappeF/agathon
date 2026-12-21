@@ -307,6 +307,7 @@ const head = await page.$eval('.dossier .sheet-head', (h) => {
   const d = h.querySelector('.btn.danger').getBoundingClientRect();
   return { pill: h.querySelector('.back').classList.contains('btn'), h: [b.height, d.height], mid: Math.abs(b.top + b.height / 2 - (d.top + d.height / 2)) };
 });
+check('back on the left, the actions on the right', await page.$eval('.dossier .sheet-head', (h) => Math.abs(h.querySelector('.back').getBoundingClientRect().left - h.getBoundingClientRect().left) < 1));
 check('back to the list is a pill beside Delete idea', head.pill && head.h[0] === head.h[1] && head.mid < 1, JSON.stringify(head));
 await page.locator('.dossier .sheet-head').screenshot({ path: 'shots/dossier-head.png' });
 

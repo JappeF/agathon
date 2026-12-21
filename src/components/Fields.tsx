@@ -167,6 +167,12 @@ export function RatedList({
               {it.name}
             </span>
           )}
+          {/* the number before the dots, as on the Traits tab (editing, the name needs the room) */}
+          {kind === 'dots' && !edit && (
+            <span className="trait-num" aria-hidden="true">
+              {it.rating}
+            </span>
+          )}
           {kind === 'dots' ? (
             <Dots value={it.rating} label={it.name || 'Rating'} onChange={edit ? (v) => set(i, { rating: v }) : undefined} />
           ) : edit ? (
@@ -241,7 +247,7 @@ export function LineList({
         edit ? (
           <li key={i} className="line-edit">
             <input
-              className="text-input"
+              className="text-input row-input"
               value={it}
               placeholder={placeholder}
               list={suggestions}
