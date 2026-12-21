@@ -3,6 +3,7 @@
 // or BASE=https://agathon.pages.dev to check the live site.
 import { chromium } from 'playwright-core';
 import { mkdir } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { deflateRawSync } from 'node:zlib';
 
@@ -21,6 +22,10 @@ const check = (label, ok, detail = '') => {
   console.log(`${ok ? 'ok  ' : 'FAIL'} ${label}${detail ? `: ${detail}` : ''}`);
   if (!ok) failed++;
 };
+
+// small text comes in four sizes (--fs-xs to --fs-l), no loose ones
+const loose = (readFileSync('src/styles.css', 'utf8').match(/font-size: 0\.\d+rem/g) ?? []).length;
+check('small text only in the four sizes', loose === 0, `${loose} loose`);
 
 // the guide's Markdown: odd lines (a "#" that is no heading) must not hang it, and nothing
 // gets through unescaped; run apart with a time limit, since a hang would freeze this script

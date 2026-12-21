@@ -104,7 +104,7 @@ check('unticking drops the page', !/### M20 p\. 528/.test(pack));
 await page.click('.modal button:has-text("Close")');
 
 // save the index as a file, remove both books, load the file back
-await page.click('.back:has-text("Spell ideas")');
+await page.click('.nav-item:has-text("Spell ideas")');
 await page.waitForSelector('.books-panel');
 const [dl] = await Promise.all([page.waitForEvent('download'), page.click('.books-panel button:has-text("Save as a file")')]);
 const path = `shots/${dl.suggestedFilename()}`;

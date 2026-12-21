@@ -319,7 +319,7 @@ check('back to the list is a pill beside Delete idea', head.pill && head.h[0] ==
 await page.locator('.dossier .sheet-head').screenshot({ path: 'shots/dossier-head.png' });
 
 // the list and the sheet
-await page.click('.back:has-text("Spell ideas")');
+await page.click('.dossier .back:has-text("Back")');
 await page.waitForSelector('.spell-card');
 check('list shows the idea', /Gas leak fireball/.test(await text('.spell-list')) && /last botched/.test(await text('.spell-list')));
 await page.fill('.spells .add-row .text-input', 'Kill every streetlight');
@@ -344,6 +344,13 @@ await page.waitForSelector('.sheet-name');
 
 // delete one idea, then the character takes the other with it
 await page.click('.pin-row:has-text("Kill every streetlight")');
+await page.click('.dossier .back');
+check('an idea opened from the sheet: Back leads to the sheet', await page.waitForSelector('.sheet-name', { timeout: 3000 }).then(() => true, () => false));
+await page.click('.nav-item:has-text("Spell ideas")');
+await page.click('.spell-card:has-text("Kill every streetlight")');
+await page.click('.dossier .back');
+check('opened from the list: Back leads to the list', await page.waitForSelector('.spell-list', { timeout: 3000 }).then(() => true, () => false));
+await page.click('.spell-card:has-text("Kill every streetlight")');
 await page.click('button:has-text("Delete idea")');
 await page.click('.modal .btn-danger');
 await page.waitForSelector('.spell-card');

@@ -24,6 +24,15 @@ const parse = (): Route => {
   return { view, parts: parts.filter(Boolean) };
 };
 
+// the page in the app before this one (oldURL, so a tab set with replaceState counts)
+let before = '';
+window.addEventListener('hashchange', (e) => {
+  const old = e.oldURL ? new URL(e.oldURL).hash : '';
+  if (old.startsWith('#/') && old !== location.hash) before = old;
+});
+/** Where a Back button leads: the page you came from, or `home` when this one was opened directly. */
+export const backTo = (home: string) => before || home;
+
 /** Route from the URL hash (#/characters/<id>/<tab>), so back and links work. */
 export function useHashRoute(): Route {
   const [route, setRoute] = useState<Route>(parse);
