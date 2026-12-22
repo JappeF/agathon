@@ -128,7 +128,7 @@ export default function App() {
         <a className={`nav-item nav-help${view === 'help' ? ' on' : ''}`} href="#/help" aria-current={view === 'help' ? 'page' : undefined}>
           {/* a 30px box like the portrait beside it, the ring as wide as the portrait's gold ring */}
           <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="9.2" />
+            <circle cx="12" cy="12" r="8.95" />
             <path d="M9.5 9.6a2.6 2.6 0 1 1 3.8 2.3c-.8.4-1.3 1-1.3 1.8v.5" />
             <circle cx="12" cy="16.8" r="0.55" fill="currentColor" />
           </svg>

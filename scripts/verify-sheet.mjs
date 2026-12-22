@@ -75,6 +75,15 @@ const sheetPicture = pdfPortrait(await PDFDocument.load(await readFile(SHEET)));
 check('sample sheet has a picture', !!sheetPicture);
 check('export: the PDF picture is left as it was', pdfPortrait(await exportDoc())?.bytes === sheetPicture?.bytes);
 
+// every portrait's ring is a whole number of pixels wide (a fraction rounds to an oval), and
+// nothing shifts it with a transform, which draws it between pixels
+await page.click('.nav-caret');
+await page.waitForSelector('.switch-row .pp');
+const rings = await page.$$eval('.pp', (ps) => ps.map((e) => ({ w: e.querySelector('.pp-ring').offsetWidth, r: e.querySelector('.pp-ring').getBoundingClientRect(), t: getComputedStyle(e).transform })).filter((x) => x.r.width).map((x) => ({ size: `${x.r.width.toFixed(2)}x${x.r.height.toFixed(2)}`, ok: Math.abs(x.r.width - Math.round(x.r.width)) < 0.02 && Math.abs(x.r.width - x.r.height) < 0.02 && x.t === 'none' })));
+check('portraits are round, on whole pixels', rings.length >= 3 && rings.every((x) => x.ok), rings.map((x) => x.size).join());
+await page.keyboard.press('Escape');
+await page.waitForSelector('.switch-row', { state: 'hidden' });
+
 // tapping the portrait (play mode) shows it large; scrolling away brings the mini bar
 await page.click('.sheet-hero .portrait-btn');
 await page.waitForSelector('.zoom-backdrop');

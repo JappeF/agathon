@@ -76,6 +76,7 @@ Library data: edit `library/src/*.json`, then `node library/scripts/build.mjs` a
 - Grid columns with inputs need `minmax(0, 1fr)`; verify checks every tab at 320px.
 - The phone nav is fixed inside `.app-header` (`isolation: isolate`), so the header needs `z-index: 45`.
 - The mini bar has its own drop-down: moving the trackers panel changed the page height and flipped the observer.
+- Circles need whole pixels: a percentage inset (2.7px) or a `transform` shift rounds width and height differently and draws an oval (`.pp` rounds its inset, `--in`).
 - `all: unset` on buttons drops `box-sizing` and the focus ring; put both back.
 - Playwright hides scrollbars: layout checks launch with `ignoreDefaultArgs: ['--hide-scrollbars']` and compare positions.
 
